@@ -12,6 +12,12 @@ InfraGuard is an evidence-based IT Infrastructure Visibility and Troubleshooting
 
 **Simple for users. Powerful behind the scenes.**
 
+## Start here
+
+InfraGuard helps IT support teams review device evidence and investigate gaps in a network inventory. For a local review, use an authorized lab and sample records. Keep device identifiers and reports private.
+
+[Architecture](#%EF%B8%8F-system-architecture) · [Local setup](#%EF%B8%8F-local-development--setup) · [Verification](#-verification-gates)
+
 ## 🚀 The InfraGuard Product Family
 
 InfraGuard is designed as an enterprise-grade product ecosystem:
@@ -211,6 +217,8 @@ graph TD
 
 ## 🚀 Performance Benchmarks & Accuracy
 
+These project estimates are environment-dependent. Record the hardware, network conditions, configuration and repeated measurements before using them for capacity planning.
+
 | Target Hosts | Discovery Scan Duration | Memory Usage | System Overhead |
 | :---: | :---: | :---: | :---: |
 | **10 Devices** | ~1.85 sec | < 45 MB | < 2% CPU |
@@ -234,10 +242,11 @@ graph TD
 
 ### 1. Project Installation
 
-Install all root workspace and sub-workspace dependencies in one command:
+On Windows, install the workspace dependencies and initialize the backend Python environment. The backend scripts use Windows paths.
 
 ```powershell
 npm install
+npm run init --workspace backend
 ```
 
 ### 2. Running the Platform
