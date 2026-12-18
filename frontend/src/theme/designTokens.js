@@ -26,10 +26,10 @@ export const TOKENS = {
     dialog: "0 10px 25px rgba(0, 0, 0, 0.1)",
   },
   BREAKPOINTS: {
-    mobile: 600,   // <600px Mobile Drawer
-    tablet: 900,   // 600-900px Tablet
-    laptop: 1200,  // 900-1200px Laptop
+    mobile: 600, // <600px Mobile Drawer
+    tablet: 900, // 600-900px Tablet
+    laptop: 1200, // 900-1200px Laptop
     desktop: 1600, // 1200-1600px Desktop
-    ultrawide: 1920// >1600px Ultra-wide
-  }
+    ultrawide: 1920, // >1600px Ultra-wide
+  },
 };

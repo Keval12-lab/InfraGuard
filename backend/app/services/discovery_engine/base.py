@@ -1,11 +1,12 @@
 from abc import ABC, abstractmethod
 from typing import Dict, Any
 
+
 class IDiscoveryModule(ABC):
     """
     Interface for discovery modules (ICMP, ARP, SNMP, etc.).
     """
-    
+
     @abstractmethod
     def get_name(self) -> str:
         """Returns the module name (e.g., 'icmp', 'arp', 'snmp')"""

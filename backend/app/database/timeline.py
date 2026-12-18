@@ -9,7 +9,7 @@ def log_timeline_event(
     title: str,
     description: Optional[str] = None,
     device_id: Optional[int] = None,
-    metadata_json: Optional[str] = None
+    metadata_json: Optional[str] = None,
 ) -> int:
     """
     Logs a unified timeline event into the timeline_events table.
@@ -17,10 +17,22 @@ def log_timeline_event(
     conn = get_db_connection()
     cursor = conn.cursor()
     created_at = datetime.now(timezone.utc).isoformat()
-    cursor.execute("""
-        INSERT INTO timeline_events (event_type, severity, device_id, title, description, metadata_json, created_at)
+    cursor.execute(
+        """
+        INSERT INTO timeline_events (event_type, severity, device_id, title,
+        description, metadata_json, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (event_type, severity, device_id, title, description, metadata_json, created_at))
+    """,
+        (
+            event_type,
+            severity,
+            device_id,
+            title,
+            description,
+            metadata_json,
+            created_at,
+        ),
+    )
     conn.commit()
     event_id = cursor.lastrowid
     conn.close()
@@ -32,15 +44,19 @@ def get_timeline_events(
     event_type: Optional[str] = None,
     severity: Optional[str] = None,
     limit: int = 100,
-    offset: int = 0
+    offset: int = 0,
 ) -> List[Dict[str, Any]]:
     """
     Retrieves chronologically ordered timeline events with flexible filtering.
     """
     conn = get_db_connection()
     cursor = conn.cursor()
-    
-    query = "SELECT t.id, t.event_type, t.severity, t.device_id, t.title, t.description, t.metadata_json, t.created_at, d.ip_address, d.hostname FROM timeline_events t LEFT JOIN devices d ON t.device_id = d.id WHERE 1=1"
+
+    query = (
+        "SELECT t.id, t.event_type, t.severity, t.device_id, t.title, t.description,"
+        " t.metadata_json, t.created_at, d.ip_address, d.hostname FROM timeline_events"
+        " t LEFT JOIN devices d ON t.device_id = d.id WHERE 1=1"
+    )
     params: List[Any] = []
 
     if device_id is not None:
@@ -67,7 +83,7 @@ def log_terminal_command(
     command_str: str,
     output_text: str,
     duration_ms: float = 0.0,
-    asset_id: Optional[int] = None
+    asset_id: Optional[int] = None,
 ) -> int:
     """
     Logs a terminal tool execution to the terminal_history table.
@@ -75,35 +91,49 @@ def log_terminal_command(
     conn = get_db_connection()
     cursor = conn.cursor()
     executed_at = datetime.now(timezone.utc).isoformat()
-    cursor.execute("""
-        INSERT INTO terminal_history (asset_id, tool_name, command_str, output_text, executed_at, duration_ms)
+    cursor.execute(
+        """
+        INSERT INTO terminal_history (asset_id, tool_name, command_str, output_text,
+        executed_at, duration_ms)
         VALUES (?, ?, ?, ?, ?, ?)
-    """, (asset_id, tool_name, command_str, output_text, executed_at, duration_ms))
+    """,
+        (asset_id, tool_name, command_str, output_text, executed_at, duration_ms),
+    )
     conn.commit()
     history_id = cursor.lastrowid
     conn.close()
     return history_id
 
 
-def get_terminal_history(limit: int = 50, asset_id: Optional[int] = None) -> List[Dict[str, Any]]:
+def get_terminal_history(
+    limit: int = 50, asset_id: Optional[int] = None
+) -> List[Dict[str, Any]]:
     """
     Retrieves execution history for the Engineer Workspace terminal.
     """
     conn = get_db_connection()
     cursor = conn.cursor()
     if asset_id is not None:
-        cursor.execute("""
-            SELECT id, asset_id, tool_name, command_str, output_text, executed_at, duration_ms
+        cursor.execute(
+            """
+            SELECT id, asset_id, tool_name, command_str, output_text, executed_at,
+            duration_ms
             FROM terminal_history
             WHERE asset_id = ?
             ORDER BY id DESC LIMIT ?
-        """, (asset_id, limit))
+        """,
+            (asset_id, limit),
+        )
     else:
-        cursor.execute("""
-            SELECT id, asset_id, tool_name, command_str, output_text, executed_at, duration_ms
+        cursor.execute(
+            """
+            SELECT id, asset_id, tool_name, command_str, output_text, executed_at,
+            duration_ms
             FROM terminal_history
             ORDER BY id DESC LIMIT ?
-        """, (limit,))
+        """,
+            (limit,),
+        )
     rows = cursor.fetchall()
     conn.close()
     return [dict(r) for r in rows]

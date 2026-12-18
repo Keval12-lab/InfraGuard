@@ -129,7 +129,7 @@ export default function TopologyPage() {
     const center = 600;
     routers.forEach((r, idx) => {
       const totalWidth = (routers.length - 1) * 160;
-      const startX = center - (totalWidth / 2);
+      const startX = center - totalWidth / 2;
       initialNodes.push({
         ...r,
         level: 1,
@@ -146,7 +146,7 @@ export default function TopologyPage() {
     switches.forEach((sw, idx) => {
       const switchCount = switches.length;
       const totalSwitchWidth = (switchCount - 1) * 160;
-      const switchStartX = center - (totalSwitchWidth / 2);
+      const switchStartX = center - totalSwitchWidth / 2;
       initialNodes.push({
         ...sw,
         level: 2,
@@ -166,8 +166,8 @@ export default function TopologyPage() {
       const col = idx % maxPerRow;
       const countInRow = Math.min(endpoints.length - row * maxPerRow, maxPerRow);
       const totalEpWidth = (countInRow - 1) * 140;
-      const epStartX = center - (totalEpWidth / 2);
-      
+      const epStartX = center - totalEpWidth / 2;
+
       initialNodes.push({
         ...ep,
         level: 3,
@@ -221,10 +221,9 @@ export default function TopologyPage() {
     // Switches or Routers -> Endpoints
     l3Endpoints.forEach((e) => {
       // Connect to switch if exists, otherwise fallback to router, otherwise WAN
-      const parentNode = l2Switches.length > 0 
-        ? l2Switches[0] 
-        : (l1Routers[0] || { id: "internet_wan" });
-        
+      const parentNode =
+        l2Switches.length > 0 ? l2Switches[0] : l1Routers[0] || { id: "internet_wan" };
+
       calculatedLinks.push({
         id: `${parentNode.id}-${e.id}`,
         source: parentNode.id,
@@ -934,8 +933,12 @@ export default function TopologyPage() {
                           fontWeight="700"
                           style={{ pointerEvents: "none" }}
                         >
-                          {(node.hostname && node.hostname !== "Unknown" && node.hostname !== "Not Available")
-                            ? (node.hostname.length > 18 ? node.hostname.substring(0, 15) + "..." : node.hostname)
+                          {node.hostname &&
+                          node.hostname !== "Unknown" &&
+                          node.hostname !== "Not Available"
+                            ? node.hostname.length > 18
+                              ? node.hostname.substring(0, 15) + "..."
+                              : node.hostname
                             : "Unknown Device"}
                         </text>
 
@@ -949,7 +952,7 @@ export default function TopologyPage() {
                         >
                           {node.ip_address}
                         </text>
-                        
+
                         <text
                           y="60"
                           textAnchor="middle"
@@ -957,9 +960,17 @@ export default function TopologyPage() {
                           fontSize="9"
                           style={{ pointerEvents: "none" }}
                         >
-                          {(node.device_type && node.device_type !== "Unknown" && node.device_type !== "Not Available")
-                            ? (node.device_type.length > 20 ? node.device_type.substring(0, 18) + "..." : node.device_type)
-                            : ((node.vendor && node.vendor !== "Unknown" && node.vendor !== "Not Available") ? node.vendor : "Vendor Unknown")}
+                          {node.device_type &&
+                          node.device_type !== "Unknown" &&
+                          node.device_type !== "Not Available"
+                            ? node.device_type.length > 20
+                              ? node.device_type.substring(0, 18) + "..."
+                              : node.device_type
+                            : node.vendor &&
+                                node.vendor !== "Unknown" &&
+                                node.vendor !== "Not Available"
+                              ? node.vendor
+                              : "Vendor Unknown"}
                         </text>
                       </g>
                     );

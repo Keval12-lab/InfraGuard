@@ -4,7 +4,7 @@ from ..services.runbook_service import (
     fetch_all_runbooks,
     start_runbook_session,
     process_runbook_step,
-    fetch_runbook_executions
+    fetch_runbook_executions,
 )
 
 logger = logging.getLogger("infraguard.routes.runbook")

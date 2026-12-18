@@ -4,14 +4,13 @@ import time
 import urllib.request
 import threading
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from ..database.db import (
     get_automations,
     get_automation_by_id,
     create_automation_run,
     update_automation_run,
     get_automation_runs_history,
-    log_timeline_event
 )
 from .workspace_service import run_ping_tool
 from .discovery_service import execute_subnet_discovery, detect_local_subnet
@@ -76,7 +75,9 @@ def _execute_automation_loop(run_id: int, auto_meta: Dict[str, Any]):
         event_type="DISCOVERY",
         severity="INFO",
         title=f"Automation Engine Initiated: {auto_meta['name']}",
-        description=f"Running {len(tasks)} automated health checks/scans in the background."
+        description=(
+            f"Running {len(tasks)} automated health checks/scans in the background."
+        ),
     )
 
     for idx, t in enumerate(tasks):
@@ -90,7 +91,7 @@ def _execute_automation_loop(run_id: int, auto_meta: Dict[str, Any]):
             "target": target,
             "success": False,
             "output": "",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -102,11 +103,15 @@ def _execute_automation_loop(run_id: int, auto_meta: Dict[str, Any]):
             elif task_type == "http":
                 # Simple HTTP status check
                 try:
-                    req = urllib.request.Request(target, headers={'User-Agent': 'InfraGuard-Automation'})
+                    req = urllib.request.Request(
+                        target, headers={"User-Agent": "InfraGuard-Automation"}
+                    )
                     with urllib.request.urlopen(req, timeout=4) as response:
                         code = response.status
-                        task_res["success"] = (200 <= code < 400)
-                        task_res["output"] = f"HTTP request returned status code: {code}"
+                        task_res["success"] = 200 <= code < 400
+                        task_res["output"] = (
+                            f"HTTP request returned status code: {code}"
+                        )
                 except Exception as he:
                     task_res["success"] = False
                     task_res["output"] = f"HTTP check failed: {str(he)}"
@@ -116,10 +121,13 @@ def _execute_automation_loop(run_id: int, auto_meta: Dict[str, Any]):
                 if not target_cidr:
                     det = detect_local_subnet()
                     target_cidr = det.get("detected_cidr") or "192.168.29.0/24"
-                
+
                 scan_res = execute_subnet_discovery(target_cidr)
                 task_res["success"] = True
-                task_res["output"] = f"Subnet sweep completed. Found {len(scan_res.get('devices', []))} active assets."
+                task_res["output"] = (
+                    f"Subnet sweep completed. Found {len(scan_res.get('devices', []))}"
+                    " active assets."
+                )
             else:
                 task_res["success"] = False
                 task_res["output"] = f"Unsupported task type: {task_type}"
@@ -142,7 +150,7 @@ def _execute_automation_loop(run_id: int, auto_meta: Dict[str, Any]):
         run_id=run_id,
         status=status,
         results_json=json.dumps(results),
-        duration_seconds=duration
+        duration_seconds=duration,
     )
 
     # Final event logged to timeline
@@ -155,6 +163,6 @@ def _execute_automation_loop(run_id: int, auto_meta: Dict[str, Any]):
             "run_id": run_id,
             "automation_id": auto_meta["id"],
             "duration_seconds": duration,
-            "results": results
-        }
+            "results": results,
+        },
     )

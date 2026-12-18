@@ -19,7 +19,7 @@ import SectionHeader from "../common/SectionHeader";
 const QualityMetric = ({ label, value, unit, max, inverse = false }) => {
   // If value is null/undefined, treat it as empty
   const displayValue = value !== null && value !== undefined ? value : "--";
-  
+
   // Calculate percentage for progress bar
   let progress = 0;
   if (typeof value === "number") {
@@ -44,11 +44,11 @@ const QualityMetric = ({ label, value, unit, max, inverse = false }) => {
           {displayValue} {value !== null && value !== undefined ? unit : ""}
         </Typography>
       </Box>
-      <LinearProgress 
-        variant="determinate" 
-        value={progress} 
+      <LinearProgress
+        variant="determinate"
+        value={progress}
         color={color}
-        sx={{ height: 6, borderRadius: 3, bgcolor: "action.hover" }} 
+        sx={{ height: 6, borderRadius: 3, bgcolor: "action.hover" }}
       />
     </Box>
   );
@@ -76,11 +76,16 @@ export default function NetworkQualityCard({ data, isLoading, onRefresh, isRefet
 
   const getQualityColor = (rating) => {
     switch (rating) {
-      case "Excellent": return "success";
-      case "Good": return "info";
-      case "Fair": return "warning";
-      case "Poor": return "error";
-      default: return "default";
+      case "Excellent":
+        return "success";
+      case "Good":
+        return "info";
+      case "Fair":
+        return "warning";
+      case "Poor":
+        return "error";
+      default:
+        return "default";
     }
   };
 
@@ -104,7 +109,14 @@ export default function NetworkQualityCard({ data, isLoading, onRefresh, isRefet
         }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              mb: 1,
+            }}
+          >
             <SectionHeader
               title="Network Quality"
               description="Real-time latency and reliability metrics."
@@ -117,7 +129,10 @@ export default function NetworkQualityCard({ data, isLoading, onRefresh, isRefet
                 color="primary"
                 sx={{ bgcolor: "primary.50", "&:hover": { bgcolor: "primary.100" } }}
               >
-                <RefreshIcon fontSize="small" sx={{ animation: isRefetching ? "spin 1s linear infinite" : "none" }} />
+                <RefreshIcon
+                  fontSize="small"
+                  sx={{ animation: isRefetching ? "spin 1s linear infinite" : "none" }}
+                />
               </IconButton>
             </Tooltip>
           </Box>
@@ -135,18 +150,36 @@ export default function NetworkQualityCard({ data, isLoading, onRefresh, isRefet
               <>
                 {[1, 2, 3, 4, 5].map((i) => (
                   <Box key={i} sx={{ mb: 2.5 }}>
-                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
+                    <Box
+                      sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}
+                    >
                       <Skeleton variant="text" width="40%" height={20} />
                       <Skeleton variant="text" width="20%" height={20} />
                     </Box>
-                    <Skeleton variant="rectangular" width="100%" height={6} sx={{ borderRadius: 3 }} />
+                    <Skeleton
+                      variant="rectangular"
+                      width="100%"
+                      height={6}
+                      sx={{ borderRadius: 3 }}
+                    />
                   </Box>
                 ))}
               </>
             ) : (
               <>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 3,
+                  }}
+                >
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600 }}
+                  >
                     Overall Rating
                   </Typography>
                   <Chip
@@ -156,50 +189,54 @@ export default function NetworkQualityCard({ data, isLoading, onRefresh, isRefet
                     sx={{ fontWeight: 700, px: 1 }}
                   />
                 </Box>
-                
-                <QualityMetric 
-                  label="Gateway Ping" 
-                  value={data?.gateway_ping_ms} 
-                  unit="ms" 
-                  max={50} 
+
+                <QualityMetric
+                  label="Gateway Ping"
+                  value={data?.gateway_ping_ms}
+                  unit="ms"
+                  max={50}
                 />
-                <QualityMetric 
-                  label="Internet Ping" 
-                  value={data?.internet_ping_ms} 
-                  unit="ms" 
-                  max={100} 
+                <QualityMetric
+                  label="Internet Ping"
+                  value={data?.internet_ping_ms}
+                  unit="ms"
+                  max={100}
                 />
-                <QualityMetric 
-                  label="DNS Lookup" 
-                  value={data?.dns_response_ms} 
-                  unit="ms" 
-                  max={50} 
+                <QualityMetric
+                  label="DNS Lookup"
+                  value={data?.dns_response_ms}
+                  unit="ms"
+                  max={50}
                 />
-                <QualityMetric 
-                  label="Packet Loss" 
-                  value={data?.packet_loss_pct} 
-                  unit="%" 
-                  max={10} 
+                <QualityMetric
+                  label="Packet Loss"
+                  value={data?.packet_loss_pct}
+                  unit="%"
+                  max={10}
                 />
-                <QualityMetric 
-                  label="Jitter" 
-                  value={data?.jitter_ms} 
-                  unit="ms" 
-                  max={30} 
+                <QualityMetric
+                  label="Jitter"
+                  value={data?.jitter_ms}
+                  unit="ms"
+                  max={30}
                 />
               </>
             )}
           </Box>
         </CardContent>
       </Card>
-      
+
       <Snackbar
         open={toastOpen}
         autoHideDuration={3000}
         onClose={() => setToastOpen(false)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
-        <Alert onClose={() => setToastOpen(false)} severity={toastSeverity} sx={{ width: "100%" }}>
+        <Alert
+          onClose={() => setToastOpen(false)}
+          severity={toastSeverity}
+          sx={{ width: "100%" }}
+        >
           {toastMessage}
         </Alert>
       </Snackbar>

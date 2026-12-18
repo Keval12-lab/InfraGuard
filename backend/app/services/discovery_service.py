@@ -14,6 +14,7 @@ from typing import Dict, Any, List, Optional
 
 try:
     import psutil
+
     _PSUTIL_AVAILABLE = True
 except ImportError:
     _PSUTIL_AVAILABLE = False
@@ -41,7 +42,12 @@ def is_private_ip(ip_str: str) -> bool:
     """
     try:
         ip_obj = ipaddress.ip_address(ip_str)
-        if ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved:
+        if (
+            ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+        ):
             return False
         return ip_obj.is_private
     except ValueError:
@@ -53,8 +59,10 @@ def detect_local_subnet() -> Dict[str, Any]:
     Robust local network interface detection.
     Rules:
     - Ignores loopback (127.x.x.x) and APIPA (169.254.x.x).
-    - Prefers active private IPv4 LAN networks (192.168.x.x, 10.x.x.x, 172.16.x.x-172.31.x.x).
-    - Never defaults to 127.0.0.1/32. If no active adapter is found, returns detected_cidr: None.
+    - Prefers active private IPv4 LAN networks (192.168.x.x, 10.x.x.x,
+    172.16.x.x-172.31.x.x).
+    - Never defaults to 127.0.0.1/32. If no active adapter is found, returns
+    detected_cidr: None.
     """
     detected_ip: Optional[str] = None
 
@@ -75,7 +83,9 @@ def detect_local_subnet() -> Dict[str, Any]:
     if not detected_ip:
         try:
             hostname = socket.gethostname()
-            addr_info = socket.getaddrinfo(hostname, None, socket.AF_INET, socket.SOCK_STREAM)
+            addr_info = socket.getaddrinfo(
+                hostname, None, socket.AF_INET, socket.SOCK_STREAM
+            )
             for info in addr_info:
                 ip = info[4][0]
                 if is_private_ip(ip):
@@ -99,13 +109,18 @@ def detect_local_subnet() -> Dict[str, Any]:
             "hostname": None,
             "internet_connected": False,
             "is_loopback": False,
-            "message": "No active LAN adapter detected. Please specify target IPv4 CIDR range manually."
+            "message": (
+                "No active LAN adapter detected. Please specify target IPv4 CIDR range"
+                " manually."
+            ),
         }
 
     try:
         ip_obj = ipaddress.ip_interface(f"{detected_ip}/24")
         network = ip_obj.network
-        logger.info(f"Detected active local LAN subnet: {network} (Interface IP: {detected_ip})")
+        logger.info(
+            f"Detected active local LAN subnet: {network} (Interface IP: {detected_ip})"
+        )
 
         enriched = {
             "local_ip": detected_ip,
@@ -121,7 +136,7 @@ def detect_local_subnet() -> Dict[str, Any]:
             "current_user": _detect_current_user(),
             "internet_connected": _check_internet(),
             "is_loopback": False,
-            "message": "Active LAN interface detected successfully."
+            "message": "Active LAN interface detected successfully.",
         }
 
         os_info = _detect_os_info()
@@ -143,10 +158,11 @@ def detect_local_subnet() -> Dict[str, Any]:
         enriched["mac_address"] = mac
 
         logger.info(
-            f"Subnet enrichment complete — gateway={enriched['default_gateway']} "
-            f"dns={enriched['primary_dns']} iface={enriched['interface_name']} "
-            f"type={enriched['interface_type']} internet={enriched['internet_connected']} "
-            f"public_ip={enriched['public_ip']} isp={enriched['isp']}"
+            f"Subnet enrichment complete — gateway={enriched['default_gateway']}"
+            f" dns={enriched['primary_dns']} iface={enriched['interface_name']}"
+            f" type={enriched['interface_type']}"
+            f" internet={enriched['internet_connected']}"
+            f" public_ip={enriched['public_ip']} isp={enriched['isp']}"
         )
         return enriched
 
@@ -165,7 +181,7 @@ def detect_local_subnet() -> Dict[str, Any]:
             "hostname": _detect_hostname(),
             "internet_connected": False,
             "is_loopback": False,
-            "message": "Subnet detected."
+            "message": "Subnet detected.",
         }
 
 
@@ -173,14 +189,14 @@ def detect_local_subnet() -> Dict[str, Any]:
 # Private helper functions for subnet enrichment
 # ---------------------------------------------------------------------------
 
+
 def _detect_gateway() -> Optional[str]:
     """Detect the default gateway using OS-native commands. Returns None on failure."""
     try:
         os_name = platform.system()
         if os_name == "Windows":
             result = subprocess.run(
-                ["ipconfig"],
-                capture_output=True, text=True, timeout=5
+                ["ipconfig"], capture_output=True, text=True, timeout=5
             )
             lines = result.stdout.splitlines()
             for i, line in enumerate(lines):
@@ -188,7 +204,7 @@ def _detect_gateway() -> Optional[str]:
                     # It might be on the same line after the colon
                     parts = line.split(":")
                     gw = parts[-1].strip() if len(parts) > 1 else ""
-                    
+
                     # If it's empty, or an IPv6 address, check the next line for IPv4
                     if not gw or "%" in gw or ":" in gw:
                         # Try to find a valid IPv4 on the next line
@@ -209,7 +225,9 @@ def _detect_gateway() -> Optional[str]:
         else:
             result = subprocess.run(
                 ["ip", "route", "show", "default"],
-                capture_output=True, text=True, timeout=5
+                capture_output=True,
+                text=True,
+                timeout=5,
             )
             for line in result.stdout.splitlines():
                 parts = line.split()
@@ -225,14 +243,13 @@ def _detect_gateway() -> Optional[str]:
 
 
 def _detect_dns_servers() -> List[str]:
-    """Detect DNS server addresses from OS configuration. Returns a list (may be empty)."""
+    """Return DNS server addresses from the OS, if available."""
     dns_list: List[str] = []
     try:
         os_name = platform.system()
         if os_name == "Windows":
             result = subprocess.run(
-                ["ipconfig", "/all"],
-                capture_output=True, text=True, timeout=5
+                ["ipconfig", "/all"], capture_output=True, text=True, timeout=5
             )
             lines = result.stdout.splitlines()
             in_dns_section = False
@@ -241,7 +258,12 @@ def _detect_dns_servers() -> List[str]:
                     in_dns_section = True
                     parts = line.split(":")
                     addr = parts[-1].strip() if len(parts) > 1 else ""
-                elif in_dns_section and line.startswith(" ") and ":" not in line and line.strip():
+                elif (
+                    in_dns_section
+                    and line.startswith(" ")
+                    and ":" not in line
+                    and line.strip()
+                ):
                     # Continuation line for DNS
                     addr = line.strip()
                 elif in_dns_section and not line.startswith(" ") and line.strip():
@@ -290,8 +312,7 @@ def _detect_interface_info(target_ip: str) -> tuple:
         os_name = platform.system()
         if os_name == "Windows":
             result = subprocess.run(
-                ["ipconfig", "/all"],
-                capture_output=True, text=True, timeout=5
+                ["ipconfig", "/all"], capture_output=True, text=True, timeout=5
             )
             current_adapter: Optional[str] = None
             current_mac: Optional[str] = None
@@ -315,16 +336,20 @@ def _detect_interface_info(target_ip: str) -> tuple:
                         mac_addr = current_mac
             if iface_name:
                 name_lower = iface_name.lower()
-                if any(k in name_lower for k in ("wi-fi", "wireless", "wlan", "wifi", "802.11")):
+                if any(
+                    k in name_lower
+                    for k in ("wi-fi", "wireless", "wlan", "wifi", "802.11")
+                ):
                     iface_type = "Wireless"
-                elif any(k in name_lower for k in ("ethernet", "local area", "gigabit")):
+                elif any(
+                    k in name_lower for k in ("ethernet", "local area", "gigabit")
+                ):
                     iface_type = "Ethernet"
                 else:
                     iface_type = "Unknown"
         else:
             result = subprocess.run(
-                ["ip", "addr", "show"],
-                capture_output=True, text=True, timeout=5
+                ["ip", "addr", "show"], capture_output=True, text=True, timeout=5
             )
             current_iface: Optional[str] = None
             current_mac_l: Optional[str] = None
@@ -343,7 +368,9 @@ def _detect_interface_info(target_ip: str) -> tuple:
                     iface_name = current_iface
                     mac_addr = current_mac_l
                     name_lower = iface_name.lower()
-                    if any(k in name_lower for k in ("wlan", "wlp", "wifi", "wireless")):
+                    if any(
+                        k in name_lower for k in ("wlan", "wlp", "wifi", "wireless")
+                    ):
                         iface_type = "Wireless"
                     else:
                         iface_type = "Ethernet"
@@ -382,6 +409,7 @@ def _check_internet() -> bool:
 # Phase 1 — System Identity helpers
 # ---------------------------------------------------------------------------
 
+
 def _detect_current_user() -> Optional[str]:
     """Returns the logged-in OS username. Returns None on failure."""
     try:
@@ -405,11 +433,13 @@ def _detect_os_info() -> dict:
         version = platform.version()
         if system == "Windows":
             # e.g. "Windows 11 Pro" from platform.uname
-            uname = platform.uname()
             os_name = f"Windows {release}"
             return {"os_name": os_name, "windows_version": version}
         elif system == "Darwin":
-            return {"os_name": f"macOS {platform.mac_ver()[0]}", "windows_version": None}
+            return {
+                "os_name": f"macOS {platform.mac_ver()[0]}",
+                "windows_version": None,
+            }
         else:
             return {"os_name": f"Linux {release}", "windows_version": None}
     except Exception as e:
@@ -447,6 +477,7 @@ def _detect_public_ip() -> Optional[str]:
         req = urllib.request.Request(url, headers={"User-Agent": "InfraGuard/1.0"})
         with urllib.request.urlopen(req, timeout=3) as resp:
             import json
+
             data = json.loads(resp.read().decode())
             ip = data.get("ip")
             if ip:
@@ -483,6 +514,7 @@ def _detect_isp(public_ip: Optional[str]) -> Optional[str]:
 # ---------------------------------------------------------------------------
 # Phase 2 — Network Quality measurement
 # ---------------------------------------------------------------------------
+
 
 def measure_network_quality(gateway: Optional[str]) -> Dict[str, Any]:
     """
@@ -526,7 +558,9 @@ def measure_network_quality(gateway: Optional[str]) -> Dict[str, Any]:
     successful = [r for r in internet_samples if r is not None]
     failed = PING_COUNT - len(successful)
 
-    internet_ping_ms: Optional[float] = round(statistics.mean(successful), 2) if successful else None
+    internet_ping_ms: Optional[float] = (
+        round(statistics.mean(successful), 2) if successful else None
+    )
     packet_loss_pct: float = round((failed / PING_COUNT) * 100, 1)
     jitter_ms: Optional[float] = (
         round(statistics.stdev(successful), 2) if len(successful) >= 2 else 0.0
@@ -578,7 +612,14 @@ def validate_cidr(cidr_str: str) -> tuple[bool, str, int]:
     Validates subnet CIDR format and host limits.
     """
     if not cidr_str or not cidr_str.strip():
-        return False, "Missing subnet format. Please enter a valid IPv4 CIDR range. Example: 192.168.29.0/24", 0
+        return (
+            False,
+            (
+                "Missing subnet format. Please enter a valid IPv4 CIDR range. Example:"
+                " 192.168.29.0/24"
+            ),
+            0,
+        )
 
     try:
         network = ipaddress.ip_network(cidr_str.strip(), strict=False)
@@ -589,7 +630,10 @@ def validate_cidr(cidr_str: str) -> tuple[bool, str, int]:
         if num_hosts > MAX_SCAN_HOSTS:
             return (
                 False,
-                f"Subnet range is too large (maximum /22 or {MAX_SCAN_HOSTS} hosts). Please use a smaller range such as 192.168.29.0/24.",
+                (
+                    f"Subnet range is too large (maximum /22 or {MAX_SCAN_HOSTS}"
+                    " hosts). Please use a smaller range such as 192.168.29.0/24."
+                ),
                 num_hosts,
             )
 
@@ -663,7 +707,12 @@ def resolve_hostname_layered(ip_str: str) -> str:
     # 1. Reverse DNS
     try:
         host = socket.gethostbyaddr(ip_str)[0]
-        if host and host.strip() and host.lower() != ip_str and not host.startswith("ip-"):
+        if (
+            host
+            and host.strip()
+            and host.lower() != ip_str
+            and not host.startswith("ip-")
+        ):
             return host.strip()
     except Exception:
         pass
@@ -688,23 +737,37 @@ def infer_device_info(ip_str: str, hostname: str) -> tuple[str, str, str]:
     Returns: (device_name, device_type, vendor)
     """
     host_lower = hostname.lower() if hostname and hostname != "Not Available" else ""
-    is_gateway = (ip_str.endswith(".1") or ip_str.endswith(".254"))
+    is_gateway = ip_str.endswith(".1") or ip_str.endswith(".254")
 
-    if any(k in host_lower for k in ["macbook", "laptop", "thinkpad", "dell-lap", "surface", "book"]):
+    if any(
+        k in host_lower
+        for k in ["macbook", "laptop", "thinkpad", "dell-lap", "surface", "book"]
+    ):
         dev_name = hostname if hostname != "Not Available" else f"Laptop ({ip_str})"
         return dev_name, "Laptop (Estimated)", "Unknown"
 
-    if any(k in host_lower for k in ["pc", "desktop", "win", "workstation", "keval", "host"]):
-        dev_name = hostname if hostname != "Not Available" else f"Workstation ({ip_str})"
+    if any(
+        k in host_lower
+        for k in ["pc", "desktop", "win", "workstation", "keval", "host"]
+    ):
+        dev_name = (
+            hostname if hostname != "Not Available" else f"Workstation ({ip_str})"
+        )
         return dev_name, "Desktop (Estimated)", "Unknown"
 
     if is_gateway:
         return f"Default Gateway ({ip_str})", "Router (Detected)", "Unknown"
 
-    return hostname if hostname != "Not Available" else "Not Available", "Unknown", "Unknown"
+    return (
+        hostname if hostname != "Not Available" else "Not Available",
+        "Unknown",
+        "Unknown",
+    )
 
 
-def ping_host(ip_str: str, timeout_ms: int = DISCOVERY_TIMEOUT) -> Optional[Dict[str, Any]]:
+def ping_host(
+    ip_str: str, timeout_ms: int = DISCOVERY_TIMEOUT
+) -> Optional[Dict[str, Any]]:
     """
     Pings a single IP host address using OS ping binary.
     Returns device dictionary if reachable, None if unreachable.
@@ -753,11 +816,15 @@ def execute_subnet_discovery(
     Never exposes stack traces to user.
     """
     start_time = datetime.now(timezone.utc)
-    logger.info(f"[Discovery Started] Target Subnet: {cidr_str} with {max_workers} threads.")
+    logger.info(
+        f"[Discovery Started] Target Subnet: {cidr_str} with {max_workers} threads."
+    )
 
     is_valid, err_msg, total_hosts = validate_cidr(cidr_str)
     if not is_valid:
-        logger.warning(f"[Discovery Error] Validation failed for CIDR '{cidr_str}': {err_msg}")
+        logger.warning(
+            f"[Discovery Error] Validation failed for CIDR '{cidr_str}': {err_msg}"
+        )
         raise ValueError(err_msg)
 
     network = ipaddress.ip_network(cidr_str.strip(), strict=False)
@@ -777,15 +844,16 @@ def execute_subnet_discovery(
                     logger.warning(f"Error probing IP target: {e}")
     except Exception as e:
         logger.error(f"[Discovery Error] Thread pool execution failed: {e}")
-        raise RuntimeError("Network discovery scan encountered an internal execution error.")
+        raise RuntimeError(
+            "Network discovery scan encountered an internal execution error."
+        )
 
-    arp_map = get_arp_table()
+    # No ARP provider is registered. Preserve existing device evidence.
     for dev in discovered_devices:
         ip = dev["ip_address"]
         hostname = dev["hostname"]
-        mac = arp_map.get(ip)
+        mac = dev.get("mac_address")
         if mac:
-            dev["mac_address"] = mac
             vendor = resolve_vendor_by_mac(mac)
             if vendor != "Unknown":
                 dev["vendor"] = vendor
@@ -800,25 +868,36 @@ def execute_subnet_discovery(
 
     def _run_snmp(dev_dict):
         # We use a short timeout for network scan mapping
-        snmp_result = snmp_module.discover(dev_dict["ip_address"], {"snmp_community": "public", "snmp_timeout": 1, "snmp_retries": 1})
+        snmp_result = snmp_module.discover(
+            dev_dict["ip_address"],
+            {"snmp_community": "public", "snmp_timeout": 1, "snmp_retries": 1},
+        )
         if snmp_result["status"] == "success":
             dev_dict["snmp"] = snmp_result
-            
+
             # Enrich base device info with SNMP System Data
             system_data = snmp_result.get("system", {})
             if system_data.get("hostname"):
                 dev_dict["hostname"] = system_data["hostname"]
             if system_data.get("vendor"):
                 dev_dict["vendor"] = system_data["vendor"]
-                dev_dict["device_type"] = classify_device(system_data["vendor"], system_data["hostname"], dev_dict["ip_address"])
-            
+                dev_dict["device_type"] = classify_device(
+                    system_data["vendor"],
+                    system_data["hostname"],
+                    dev_dict["ip_address"],
+                )
+
             return True
         return False
 
     if len(discovered_devices) > 0:
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as snmp_exec:
-                snmp_futures = [snmp_exec.submit(_run_snmp, dev) for dev in discovered_devices]
+            with concurrent.futures.ThreadPoolExecutor(
+                max_workers=max_workers
+            ) as snmp_exec:
+                snmp_futures = [
+                    snmp_exec.submit(_run_snmp, dev) for dev in discovered_devices
+                ]
                 for future in concurrent.futures.as_completed(snmp_futures):
                     if future.result():
                         snmp_successes += 1
@@ -841,34 +920,52 @@ def execute_subnet_discovery(
     duration_seconds = round((end_time - start_time).total_seconds(), 2)
 
     logger.info(
-        f"[Discovery Completed] Subnet: {network} | Found: {len(discovered_devices)}/{len(target_ips)} hosts | Duration: {duration_seconds}s"
+        f"[Discovery Completed] Subnet: {network} | Found:"
+        f" {len(discovered_devices)}/{len(target_ips)} hosts | Duration:"
+        f" {duration_seconds}s"
     )
 
     diagnostics = {
         "icmp": "PASS",
-        "arp": "PASS" if len(arp_map) > 0 else "WARNING",
-        "mac_lookup": "PASS",
-        "snmp": "PASS" if snmp_successes > 0 else ("TIMEOUT" if snmp_timeouts > 0 else "SKIPPED"),
+        "arp": "WARNING",
+        "mac_lookup": (
+            "PASS"
+            if any(d.get("mac_address") for d in discovered_devices)
+            else "WARNING"
+        ),
+        "snmp": (
+            "PASS"
+            if snmp_successes > 0
+            else ("TIMEOUT" if snmp_timeouts > 0 else "SKIPPED")
+        ),
         "asset_sync": "PENDING",
         "stats": {
             "discovered": len(discovered_devices),
             "snmp_success": snmp_successes,
-            "snmp_failed": snmp_timeouts
-        }
+            "snmp_failed": snmp_timeouts,
+        },
     }
 
     try:
         from .timeline_service import record_event
+
         record_event(
             event_type="DISCOVERY",
             severity="INFO" if len(discovered_devices) > 0 else "WARNING",
             title=f"Network Discovery Completed ({network})",
-            description=f"Scanned {len(target_ips)} host targets in {duration_seconds}s. Found {len(discovered_devices)} active infrastructure endpoints.",
-            metadata={"subnet": str(network), "active_found": len(discovered_devices), "total_scanned": len(target_ips)}
+            description=(
+                f"Scanned {len(target_ips)} host targets in {duration_seconds}s. Found"
+                f" {len(discovered_devices)} active infrastructure endpoints."
+            ),
+            metadata={
+                "subnet": str(network),
+                "active_found": len(discovered_devices),
+                "total_scanned": len(target_ips),
+            },
         )
     except Exception as te:
         logger.warning(f"Failed to record discovery timeline event: {te}")
-        
+
     final_results = {
         "subnet": str(network),
         "total_scanned": len(target_ips),
@@ -878,9 +975,9 @@ def execute_subnet_discovery(
         "scanned_at": end_time.isoformat(),
         "network_health": network_health,
         "devices": discovered_devices,
-        "diagnostics": diagnostics
+        "diagnostics": diagnostics,
     }
-    
+
     try:
         # Automatic Sync to Assets Database
         history_id = save_discovery_results(final_results)
@@ -896,8 +993,10 @@ def execute_subnet_discovery(
 
 def get_demo_discovery_results() -> Dict[str, Any]:
     """
-    Returns realistic, clearly labeled Demo Mode discovery results for presentation/interviews.
-    Labeled explicitly with is_demo: True and 'DEMO DATA - SIMULATED ENVIRONMENT' banner.
+    Returns realistic, clearly labeled Demo Mode discovery results for
+    presentation/interviews.
+    Labeled explicitly with is_demo: True and 'DEMO DATA - SIMULATED ENVIRONMENT'
+    banner.
     """
     now_iso = datetime.now(timezone.utc).isoformat()
 
@@ -916,13 +1015,15 @@ def get_demo_discovery_results() -> Dict[str, Any]:
                 "✔ Device responded to network probe",
                 "✔ Physical MAC Address verified",
                 "✔ Brand identified (Jio Infocomm)",
-                "✔ System details collected via SNMP"
+                "✔ System details collected via SNMP",
             ],
             "troubleshooting": {
                 "status_summary": "Device is online and responding normally.",
                 "possible_reasons": [],
-                "what_you_can_try": ["No action required. Main router connection is healthy."]
-            }
+                "what_you_can_try": [
+                    "No action required. Main router connection is healthy."
+                ],
+            },
         },
         {
             "ip_address": "192.168.29.105",
@@ -937,13 +1038,13 @@ def get_demo_discovery_results() -> Dict[str, Any]:
             "verification_reasons": [
                 "✔ Device responded to network probe",
                 "✔ Physical MAC Address verified",
-                "✔ Brand identified (Dell Technologies)"
+                "✔ Brand identified (Dell Technologies)",
             ],
             "troubleshooting": {
                 "status_summary": "Device is online and responding normally.",
                 "possible_reasons": [],
-                "what_you_can_try": ["No action required. Connection is healthy."]
-            }
+                "what_you_can_try": ["No action required. Connection is healthy."],
+            },
         },
         {
             "ip_address": "192.168.29.140",
@@ -958,13 +1059,13 @@ def get_demo_discovery_results() -> Dict[str, Any]:
             "verification_reasons": [
                 "✔ Device responded to network probe",
                 "✔ Physical MAC Address verified",
-                "✔ Brand identified (HP Inc.)"
+                "✔ Brand identified (HP Inc.)",
             ],
             "troubleshooting": {
                 "status_summary": "Device is online and responding normally.",
                 "possible_reasons": [],
-                "what_you_can_try": ["No action required. Connection is healthy."]
-            }
+                "what_you_can_try": ["No action required. Connection is healthy."],
+            },
         },
         {
             "ip_address": "192.168.29.182",
@@ -979,13 +1080,13 @@ def get_demo_discovery_results() -> Dict[str, Any]:
             "verification_reasons": [
                 "✔ Device responded to network probe",
                 "✔ Physical MAC Address verified",
-                "✔ Brand identified (Apple Inc.)"
+                "✔ Brand identified (Apple Inc.)",
             ],
             "troubleshooting": {
                 "status_summary": "Device is online and responding normally.",
                 "possible_reasons": [],
-                "what_you_can_try": ["No action required. Connection is healthy."]
-            }
+                "what_you_can_try": ["No action required. Connection is healthy."],
+            },
         },
         {
             "ip_address": "192.168.29.200",
@@ -1001,13 +1102,13 @@ def get_demo_discovery_results() -> Dict[str, Any]:
                 "✔ Device responded to network probe",
                 "✔ Physical MAC Address verified",
                 "✔ Brand identified (Synology Inc.)",
-                "✔ System details collected via SNMP"
+                "✔ System details collected via SNMP",
             ],
             "troubleshooting": {
                 "status_summary": "Device is online and responding normally.",
                 "possible_reasons": [],
-                "what_you_can_try": ["No action required. Connection is healthy."]
-            }
+                "what_you_can_try": ["No action required. Connection is healthy."],
+            },
         },
         {
             "ip_address": "192.168.29.220",
@@ -1021,22 +1122,22 @@ def get_demo_discovery_results() -> Dict[str, Any]:
             "confidence_label": "0% Unverified / Offline",
             "verification_reasons": [
                 "✖ Device did not respond to network probe",
-                "✖ Physical MAC Address cached from previous scan"
+                "✖ Physical MAC Address cached from previous scan",
             ],
             "troubleshooting": {
                 "status_summary": "Device is not responding on the network.",
                 "possible_reasons": [
                     "Camera power supply unplugged or PoE port disabled",
                     "Ethernet cable damaged or disconnected",
-                    "Camera IP address changed"
+                    "Camera IP address changed",
                 ],
                 "what_you_can_try": [
                     "1. Verify camera power supply / PoE switch port status",
                     "2. Check physical Ethernet cable connection",
-                    "3. Run a fresh network scan"
-                ]
-            }
-        }
+                    "3. Run a fresh network scan",
+                ],
+            },
+        },
     ]
 
     return {
@@ -1051,7 +1152,7 @@ def get_demo_discovery_results() -> Dict[str, Any]:
         "network_health": {
             "score": 85,
             "label": "Good",
-            "summary": "5 of 6 devices operational. 1 offline camera detected."
+            "summary": "5 of 6 devices operational. 1 offline camera detected.",
         },
         "devices": demo_devices,
         "diagnostics": {
@@ -1060,7 +1161,6 @@ def get_demo_discovery_results() -> Dict[str, Any]:
             "mac_lookup": "PASS",
             "snmp": "PASS",
             "asset_sync": "PASS",
-            "stats": {"discovered": 6, "snmp_success": 2, "snmp_failed": 0}
-        }
+            "stats": {"discovered": 6, "snmp_success": 2, "snmp_failed": 0},
+        },
     }
-

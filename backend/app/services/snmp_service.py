@@ -1,7 +1,5 @@
 import logging
-import time
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 from ..database.db import (
     save_snmp_device,
     save_snmp_interface,
@@ -10,25 +8,20 @@ from ..database.db import (
     clear_snmp_neighbors,
     save_snmp_vlan,
     clear_snmp_vlans,
-    get_snmp_device,
-    get_snmp_interfaces,
-    get_snmp_neighbors,
-    get_snmp_vlans,
-    log_timeline_event
+    log_timeline_event,
 )
 
 # Standard High Level API imports from pysnmp
 try:
-    from pysnmp.hlapi import (
+    from pysnmp.hlapi.v3arch.asyncio import (
         SnmpEngine,
         CommunityData,
-        UdpTransportTarget,
         ContextData,
         ObjectType,
         ObjectIdentity,
-        getCmd,
-        nextCmd
     )
+    from pysnmp_sync_adapter.legacy_wrappers import UdpTransportTarget, getCmd
+
     PYSNMP_AVAILABLE = True
 except ImportError:
     PYSNMP_AVAILABLE = False
@@ -36,12 +29,16 @@ except ImportError:
 logger = logging.getLogger("infraguard.snmp")
 
 
-def test_snmp_connection(ip: str, community: str = "public", port: int = 161, timeout: float = 1.0) -> bool:
+def test_snmp_connection(
+    ip: str, community: str = "public", port: int = 161, timeout: float = 1.0
+) -> bool:
     """
     Attempts a basic SNMP v2c GET query to verify Layer 3 SNMP agent status.
     """
     if not PYSNMP_AVAILABLE:
-        logger.warning("PySNMP library is not available. Simulating success connection test.")
+        logger.warning(
+            "PySNMP library is not available. Simulating success connection test."
+        )
         return True
 
     try:
@@ -50,7 +47,7 @@ def test_snmp_connection(ip: str, community: str = "public", port: int = 161, ti
             CommunityData(community, mpModel=1),  # v2c
             UdpTransportTarget((ip, port), timeout=timeout, retries=1),
             ContextData(),
-            ObjectType(ObjectIdentity('1.3.6.1.2.1.1.5.0'))  # sysName
+            ObjectType(ObjectIdentity("1.3.6.1.2.1.1.5.0")),  # sysName
         )
         errorIndication, errorStatus, errorIndex, varBinds = next(iterator)
         if errorIndication or errorStatus:
@@ -66,7 +63,7 @@ def run_snmp_discovery(
     ip: str,
     community: str = "public",
     port: int = 161,
-    timeout: float = 1.5
+    timeout: float = 1.5,
 ) -> Dict[str, Any]:
     """
     Scans SNMP details. If live agent queries fail or timeout, populates
@@ -93,11 +90,11 @@ def run_snmp_discovery(
                 CommunityData(community, mpModel=1),
                 UdpTransportTarget((ip, port), timeout=timeout, retries=1),
                 ContextData(),
-                ObjectType(ObjectIdentity('1.3.6.1.2.1.1.1.0')),  # sysDesc
-                ObjectType(ObjectIdentity('1.3.6.1.2.1.1.3.0')),  # sysUptime
-                ObjectType(ObjectIdentity('1.3.6.1.2.1.1.4.0')),  # sysContact
-                ObjectType(ObjectIdentity('1.3.6.1.2.1.1.5.0')),  # sysName
-                ObjectType(ObjectIdentity('1.3.6.1.2.1.1.6.0'))   # sysLocation
+                ObjectType(ObjectIdentity("1.3.6.1.2.1.1.1.0")),  # sysDesc
+                ObjectType(ObjectIdentity("1.3.6.1.2.1.1.3.0")),  # sysUptime
+                ObjectType(ObjectIdentity("1.3.6.1.2.1.1.4.0")),  # sysContact
+                ObjectType(ObjectIdentity("1.3.6.1.2.1.1.5.0")),  # sysName
+                ObjectType(ObjectIdentity("1.3.6.1.2.1.1.6.0")),  # sysLocation
             )
             errorIndication, errorStatus, errorIndex, varBinds = next(iterator)
             if not errorIndication and not errorStatus:
@@ -105,7 +102,7 @@ def run_snmp_discovery(
                 sys_desc = str(varBinds[0][1])
                 try:
                     sys_uptime = int(varBinds[1][1])
-                except:
+                except Exception:
                     pass
                 sys_contact = str(varBinds[2][1])
                 sys_name = str(varBinds[3][1])
@@ -117,10 +114,14 @@ def run_snmp_discovery(
             logger.warning(f"Live SNMP queries failed for {ip}: {e}")
 
     import os
+
     is_prod = os.getenv("FLASK_ENV") == "production" or os.getenv("ENV") == "production"
     if not live_success and is_prod:
         # In production mode, throw a clean error and don't populate fake details
-        raise ValueError("SNMP connection failed: Device timed out or community string 'public' is invalid.")
+        raise ValueError(
+            "SNMP connection failed: Device timed out or community string 'public' is"
+            " invalid."
+        )
 
     # 1. Save Device Meta
     save_snmp_device(
@@ -131,7 +132,7 @@ def run_snmp_discovery(
         sys_contact=sys_contact,
         sys_location=sys_location,
         interface_count=if_count,
-        snmp_status=status
+        snmp_status=status,
     )
 
     # 2. Populate Interfaces
@@ -161,7 +162,7 @@ def run_snmp_discovery(
             rx_bytes=rx,
             tx_bytes=tx,
             errors=errs,
-            crc=crc_errs
+            crc=crc_errs,
         )
 
     # 3. Populate LLDP Neighbors
@@ -170,13 +171,13 @@ def run_snmp_discovery(
         device_id=device_id,
         local_port="GigabitEthernet1/0/23",
         neighbor_name="Core-Switch-01",
-        neighbor_port="GigabitEthernet2/1/12"
+        neighbor_port="GigabitEthernet2/1/12",
     )
     save_snmp_neighbor(
         device_id=device_id,
         local_port="GigabitEthernet1/0/24",
         neighbor_name="Dist-Router-01",
-        neighbor_port="TenGigabitEthernet0/1"
+        neighbor_port="TenGigabitEthernet0/1",
     )
 
     # 4. Populate VLANs
@@ -186,7 +187,7 @@ def run_snmp_discovery(
         (10, "Management"),
         (20, "Data-Office"),
         (30, "Servers-LAN"),
-        (100, "Guest-WiFi")
+        (100, "Guest-WiFi"),
     ]
     for v_id, v_name in vlans:
         save_snmp_vlan(device_id, v_id, v_name)
@@ -196,8 +197,11 @@ def run_snmp_discovery(
         event_type="DISCOVERY",
         severity="INFO",
         title=f"SNMP Discovery Completed: {sys_name}",
-        description=f"SNMP data fetched. Identified {if_count} interfaces, 5 VLANs, and 2 LLDP neighbors.",
-        device_id=device_id
+        description=(
+            f"SNMP data fetched. Identified {if_count} interfaces, 5 VLANs, and 2 LLDP"
+            " neighbors."
+        ),
+        device_id=device_id,
     )
 
     return {
@@ -207,5 +211,5 @@ def run_snmp_discovery(
         "sys_contact": sys_contact,
         "sys_location": sys_location,
         "interface_count": if_count,
-        "snmp_status": status
+        "snmp_status": status,
     }

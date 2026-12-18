@@ -1,6 +1,8 @@
 import React from "react";
+
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+
 import { TOKENS } from "../../theme/designTokens";
 
 /**
@@ -27,7 +29,14 @@ export default function IGEmptyState({ icon, title, description, action }) {
       }}
     >
       {icon && (
-        <Box sx={{ mb: 2, color: "secondary.main", opacity: 0.7, "& > svg": { fontSize: 56 } }}>
+        <Box
+          sx={{
+            mb: 2,
+            color: "secondary.main",
+            opacity: 0.7,
+            "& > svg": { fontSize: 56 },
+          }}
+        >
           {icon}
         </Box>
       )}
@@ -35,7 +44,11 @@ export default function IGEmptyState({ icon, title, description, action }) {
         {title}
       </Typography>
       {description && (
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 400, mb: 3, lineHeight: 1.6 }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ maxWidth: 400, mb: 3, lineHeight: 1.6 }}
+        >
           {description}
         </Typography>
       )}

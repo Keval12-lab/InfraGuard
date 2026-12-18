@@ -11,12 +11,13 @@ _DRIVERS = {
     "tp-link": TPLinkDriver(),
     "tplink": TPLinkDriver(),
     "ubiquiti": UbiquitiDriver(),
-    "unifi": UbiquitiDriver()
+    "unifi": UbiquitiDriver(),
 }
+
 
 def get_vendor_driver(vendor: str) -> BaseVendorDriver:
     if not vendor:
         return GenericDriver()
-    
+
     key = vendor.strip().lower()
     return _DRIVERS.get(key, GenericDriver())

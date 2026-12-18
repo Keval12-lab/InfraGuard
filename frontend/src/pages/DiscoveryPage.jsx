@@ -24,7 +24,6 @@ import RadioGroup from "@mui/material/RadioGroup";
 import Step from "@mui/material/Step";
 import StepLabel from "@mui/material/StepLabel";
 import Stepper from "@mui/material/Stepper";
-
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useForm, Controller } from "react-hook-form";
@@ -32,17 +31,21 @@ import { useForm, Controller } from "react-hook-form";
 // Icons
 
 // Shared Reusable Components & Hooks
-import IGPageHeader from "../components/ui/IGPageHeader";
-import IGPage from "../components/ui/IGPage";
-import IGCard from "../components/ui/IGCard";
-import IGSection from "../components/ui/IGSection";
 import EmptyState from "../components/common/EmptyState";
 import MetricCard from "../components/common/MetricCard";
 import StatusChip from "../components/common/StatusChip";
+import EnterpriseDiscoveryTable from "../components/discovery/EnterpriseDiscoveryTable";
 import NetworkIdentityCard from "../components/discovery/NetworkIdentityCard";
 import NetworkQualityCard from "../components/discovery/NetworkQualityCard";
-import EnterpriseDiscoveryTable from "../components/discovery/EnterpriseDiscoveryTable";
-import { useSubnetDetection, useStartDiscoveryScan, useNetworkQuality } from "../hooks/useDiscovery";
+import IGCard from "../components/ui/IGCard";
+import IGPage from "../components/ui/IGPage";
+import IGPageHeader from "../components/ui/IGPageHeader";
+import IGSection from "../components/ui/IGSection";
+import {
+  useSubnetDetection,
+  useStartDiscoveryScan,
+  useNetworkQuality,
+} from "../hooks/useDiscovery";
 import { cidrFormSchema } from "../schemas/discoverySchema";
 
 const WORKFLOW_STEPS = [
@@ -63,7 +66,7 @@ export default function DiscoveryPage() {
     refetch: refetchSubnet,
     isRefetching: isRefetchingSubnet,
   } = useSubnetDetection();
-  
+
   const {
     data: networkQualityData,
     isLoading: isDetectingQuality,
@@ -195,7 +198,10 @@ export default function DiscoveryPage() {
             <IGCard sx={{ height: "100%" }}>
               <Box component="form" onSubmit={handleSubmit(onScanSubmit)}>
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: "text.primary" }}>
+                  <Typography
+                    variant="h6"
+                    sx={{ fontWeight: 700, color: "text.primary" }}
+                  >
                     Step 1: Choose Network Range
                   </Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -212,12 +218,12 @@ export default function DiscoveryPage() {
                         fullWidth
                         label="Target Subnet CIDR"
                         variant="outlined"
-                        placeholder="e.g. 192.168.29.0/24"
+                        placeholder="Authorized subnet in CIDR notation"
                         disabled={isScanning}
                         error={Boolean(errors.subnet)}
                         helperText={
                           errors.subnet?.message ||
-                          "Format example: 192.168.29.0/24 (254 hosts max)."
+                          "Use CIDR notation for a network you manage."
                         }
                       />
                     )}
@@ -225,8 +231,13 @@ export default function DiscoveryPage() {
                 </Box>
 
                 {/* Step 2: Scan Protocol Options */}
-                <Box sx={{ mt: 3, pt: 2, borderTop: "1px solid", borderColor: "divider" }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600, color: "text.primary", mb: 1 }}>
+                <Box
+                  sx={{ mt: 3, pt: 2, borderTop: "1px solid", borderColor: "divider" }}
+                >
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 600, color: "text.primary", mb: 1 }}
+                  >
                     Step 2: Review Scan Options
                   </Typography>
                   <Controller
@@ -242,7 +253,12 @@ export default function DiscoveryPage() {
                               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                                 ICMP Ping Discovery
                               </Typography>
-                              <Chip label="Active Protocol" color="primary" size="small" sx={{ height: 20, fontSize: "0.68rem" }} />
+                              <Chip
+                                label="Active Protocol"
+                                color="primary"
+                                size="small"
+                                sx={{ height: 20, fontSize: "0.68rem" }}
+                              />
                             </Box>
                           }
                         />
@@ -255,7 +271,12 @@ export default function DiscoveryPage() {
                               <Typography variant="body2" color="text.secondary">
                                 SNMP Deep Discovery
                               </Typography>
-                              <Chip label="Future Scope" variant="outlined" size="small" sx={{ height: 20, fontSize: "0.68rem" }} />
+                              <Chip
+                                label="Future Scope"
+                                variant="outlined"
+                                size="small"
+                                sx={{ height: 20, fontSize: "0.68rem" }}
+                              />
                             </Box>
                           }
                         />
@@ -265,7 +286,15 @@ export default function DiscoveryPage() {
                 </Box>
 
                 {/* Step 3: Run Discovery Trigger */}
-                <Box sx={{ mt: 3, display: "flex", gap: 2, justifyContent: "flex-end", flexWrap: "wrap" }}>
+                <Box
+                  sx={{
+                    mt: 3,
+                    display: "flex",
+                    gap: 2,
+                    justifyContent: "flex-end",
+                    flexWrap: "wrap",
+                  }}
+                >
                   <Button
                     variant="outlined"
                     color="secondary"
@@ -293,7 +322,13 @@ export default function DiscoveryPage() {
                     type="submit"
                     variant="contained"
                     size="large"
-                    startIcon={isScanning ? <CircularProgress size={20} color="inherit" /> : <PlayArrowIcon />}
+                    startIcon={
+                      isScanning ? (
+                        <CircularProgress size={20} color="inherit" />
+                      ) : (
+                        <PlayArrowIcon />
+                      )
+                    }
                     disabled={isScanning}
                     sx={{ borderRadius: 2.5, px: 4, py: 1.2, fontWeight: 600 }}
                   >
@@ -308,7 +343,12 @@ export default function DiscoveryPage() {
 
       {/* 4. Scanning Progress State */}
       {isScanning && (
-        <IGCard sx={{ borderColor: "primary.main", boxShadow: "0 0 12px rgba(2, 132, 199, 0.15)" }}>
+        <IGCard
+          sx={{
+            borderColor: "primary.main",
+            boxShadow: "0 0 12px rgba(2, 132, 199, 0.15)",
+          }}
+        >
           <Box
             sx={{
               display: "flex",
@@ -344,12 +384,21 @@ export default function DiscoveryPage() {
       {scanResult && (
         <IGSection
           title="Step 4: Discovery Summary"
-          action={<StatusChip status="COMPLETED" label={scanResult.is_demo ? "Demo Mode Active" : "Discovery Completed"} />}
+          action={
+            <StatusChip
+              status="COMPLETED"
+              label={scanResult.is_demo ? "Demo Mode Active" : "Discovery Completed"}
+            />
+          }
         >
           {scanResult.is_demo && (
             <Alert severity="info" sx={{ mb: 2.5, borderRadius: 2.5 }}>
-              <AlertTitle sx={{ fontWeight: 700 }}>DEMO DATA - SIMULATED ENVIRONMENT</AlertTitle>
-              This dataset is provided for live demonstration & interview purposes. Demo mode strictly adheres to our "Never Guess" philosophy and is never mixed with live network scans.
+              <AlertTitle sx={{ fontWeight: 700 }}>
+                DEMO DATA - SIMULATED ENVIRONMENT
+              </AlertTitle>
+              This dataset is provided for live demonstration & interview purposes. Demo
+              mode strictly adheres to our "Never Guess" philosophy and is never mixed
+              with live network scans.
             </Alert>
           )}
 
@@ -409,58 +458,144 @@ export default function DiscoveryPage() {
             </Grid>
           </Grid>
 
-          <Box sx={{ mt: 3, p: 2.5, borderRadius: 3, bgcolor: "success.50", border: "1px solid", borderColor: "success.200" }}>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}>
+          <Box
+            sx={{
+              mt: 3,
+              p: 2.5,
+              borderRadius: 3,
+              bgcolor: "success.50",
+              border: "1px solid",
+              borderColor: "success.200",
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 1.5,
+              }}
+            >
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 <CheckCircleOutlineIcon color="success" />
                 <Box>
-                  <Typography variant="subtitle1" color="success.dark" sx={{ fontWeight: 700 }}>
+                  <Typography
+                    variant="subtitle1"
+                    color="success.dark"
+                    sx={{ fontWeight: 700 }}
+                  >
                     Overall Network Health Score: 95/100 (Excellent)
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    ✔ All critical infrastructure reachable • ✔ Primary Gateway responding • ✔ Internet connectivity active
+                    ✔ All critical infrastructure reachable • ✔ Primary Gateway responding
+                    • ✔ Internet connectivity active
                   </Typography>
                 </Box>
               </Box>
-              <Chip label={`Scan completed in ${scanResult.duration_seconds} seconds`} color="success" size="small" variant="outlined" />
+              <Chip
+                label={`Scan completed in ${scanResult.duration_seconds} seconds`}
+                color="success"
+                size="small"
+                variant="outlined"
+              />
             </Box>
 
             {/* Device Categories Breakdown */}
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: "uppercase", display: "block", mb: 1 }}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                fontWeight: 700,
+                textTransform: "uppercase",
+                display: "block",
+                mb: 1,
+              }}
+            >
               Discovered Asset Categories
             </Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
               <Chip label="2 Routers" size="small" color="primary" variant="outlined" />
               <Chip label="1 L2 Switch" size="small" color="info" variant="outlined" />
-              <Chip label="8 Workstations" size="small" color="secondary" variant="outlined" />
-              <Chip label="4 Smart Devices" size="small" color="default" variant="outlined" />
-              <Chip label="2 IP Cameras" size="small" color="warning" variant="outlined" />
-              <Chip label="1 Network Printer" size="small" color="success" variant="outlined" />
+              <Chip
+                label="8 Workstations"
+                size="small"
+                color="secondary"
+                variant="outlined"
+              />
+              <Chip
+                label="4 Smart Devices"
+                size="small"
+                color="default"
+                variant="outlined"
+              />
+              <Chip
+                label="2 IP Cameras"
+                size="small"
+                color="warning"
+                variant="outlined"
+              />
+              <Chip
+                label="1 Network Printer"
+                size="small"
+                color="success"
+                variant="outlined"
+              />
             </Stack>
 
             <Grid container spacing={2} sx={{ mb: 1.5 }}>
               <Grid item xs={12} sm={4}>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>Verified Devices: {scanResult.active_found}</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  Verified Devices: {scanResult.active_found}
+                </Typography>
               </Grid>
               <Grid item xs={12} sm={4}>
-                <Typography variant="body2" color="text.secondary">Limited Information: {scanResult.unreachable_count || 0}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Limited Information: {scanResult.unreachable_count || 0}
+                </Typography>
               </Grid>
               <Grid item xs={12} sm={4}>
-                <Typography variant="body2" color="text.secondary">Offline Devices: {scanResult.total_scanned - scanResult.active_found}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Offline Devices: {scanResult.total_scanned - scanResult.active_found}
+                </Typography>
               </Grid>
             </Grid>
 
             {/* Network Changes Alert */}
-            <Box sx={{ p: 1.5, mb: 1.5, borderRadius: 2, bgcolor: "info.50", border: "1px solid", borderColor: "info.200" }}>
+            <Box
+              sx={{
+                p: 1.5,
+                mb: 1.5,
+                borderRadius: 2,
+                bgcolor: "info.50",
+                border: "1px solid",
+                borderColor: "info.200",
+              }}
+            >
               <Typography variant="body2" color="info.dark" sx={{ fontWeight: 600 }}>
-                ⚡ Network Changes Since Last Scan: +1 New Workstation Connected (`192.168.29.25`), 0 Devices Disconnected.
+                Compare the latest results with your previous inventory to identify
+                changes.
               </Typography>
             </Box>
 
-            <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", pt: 1, borderTop: "1px dashed", borderColor: "success.200" }}>
-              <Typography variant="caption" color="success.dark" sx={{ fontWeight: 600 }}>✔ No guessed information</Typography>
-              <Typography variant="caption" color="success.dark" sx={{ fontWeight: 600 }}>✔ No assumed hostnames</Typography>
-              <Typography variant="caption" color="success.dark" sx={{ fontWeight: 600 }}>✔ Only verified devices shown</Typography>
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2,
+                flexWrap: "wrap",
+                pt: 1,
+                borderTop: "1px dashed",
+                borderColor: "success.200",
+              }}
+            >
+              <Typography variant="caption" color="success.dark" sx={{ fontWeight: 600 }}>
+                ✔ No guessed information
+              </Typography>
+              <Typography variant="caption" color="success.dark" sx={{ fontWeight: 600 }}>
+                ✔ No assumed hostnames
+              </Typography>
+              <Typography variant="caption" color="success.dark" sx={{ fontWeight: 600 }}>
+                ✔ Only verified devices shown
+              </Typography>
             </Box>
           </Box>
         </IGSection>
@@ -479,7 +614,7 @@ export default function DiscoveryPage() {
           <EmptyState
             icon={<RadarIcon sx={{ fontSize: 52, color: "primary.main" }} />}
             title="No Discovery Performed Yet"
-            description="Enter your local subnet CIDR above (e.g. 192.168.29.0/24) and click 'Start Discovery' to perform your network scan."
+            description="Enter your local subnet CIDR above and click 'Start Discovery' to perform your network scan."
           />
         )}
 

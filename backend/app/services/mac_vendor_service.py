@@ -28,11 +28,9 @@ OUI_DATABASE = {
     "e4:ce:8f": "Apple",
     "f0:18:98": "Apple",
     "f8:ff:c2": "Apple",
-    
     # Dell
     "00:14:22": "Dell",
     "00:15:c5": "Dell",
-    "00:18:8b": "Dell",
     "00:19:b9": "Dell",
     "00:1c:23": "Dell",
     "00:1e:4f": "Dell",
@@ -52,9 +50,7 @@ OUI_DATABASE = {
     "b8:ca:3a": "Dell",
     "c8:1f:66": "Dell",
     "d4:be:d9": "Dell",
-    "e4:8d:8c": "Dell",
     "f4:8e:38": "Dell",
-
     # Microsoft
     "00:03:ff": "Microsoft",
     "00:12:5a": "Microsoft",
@@ -73,7 +69,6 @@ OUI_DATABASE = {
     "c0:33:5e": "Microsoft",
     "c8:9e:43": "Microsoft",
     "d0:23:db": "Microsoft",
-
     # HP
     "00:0e:7f": "HP",
     "00:11:0a": "HP",
@@ -94,7 +89,6 @@ OUI_DATABASE = {
     "00:24:81": "HP",
     "00:25:b3": "HP",
     "00:26:55": "HP",
-
     # Cisco
     "00:00:0c": "Cisco",
     "00:01:42": "Cisco",
@@ -111,7 +105,6 @@ OUI_DATABASE = {
     "00:02:8a": "Cisco",
     "00:02:b9": "Cisco",
     "00:02:fc": "Cisco",
-
     # Intel
     "00:02:b3": "Intel",
     "00:03:47": "Intel",
@@ -129,12 +122,10 @@ OUI_DATABASE = {
     "00:1c:c0": "Intel",
     "00:1e:67": "Intel",
     "00:21:5e": "Intel",
-
     # Raspberry Pi
     "b8:27:eb": "Raspberry Pi",
     "dc:a6:32": "Raspberry Pi",
     "e4:5f:01": "Raspberry Pi",
-
     # Samsung
     "00:00:f0": "Samsung",
     "00:07:ab": "Samsung",
@@ -144,7 +135,6 @@ OUI_DATABASE = {
     "00:1a:8a": "Samsung",
     "00:1c:43": "Samsung",
     "00:1e:e1": "Samsung",
-
     # Ubiquiti
     "00:15:6d": "Ubiquiti",
     "00:27:22": "Ubiquiti",
@@ -159,15 +149,12 @@ OUI_DATABASE = {
     "b4:fb:e4": "Ubiquiti",
     "f0:9f:c2": "Ubiquiti",
     "fc:ec:da": "Ubiquiti",
-
     # Synology
     "00:11:32": "Synology",
     "90:09:d0": "Synology",
-
     # QNAP
     "00:08:9b": "QNAP",
     "24:5e:be": "QNAP",
-
     # Routerboard / MikroTik
     "00:0c:42": "MikroTik",
     "4c:5e:0c": "MikroTik",
@@ -175,7 +162,6 @@ OUI_DATABASE = {
     "cc:2d:e0": "MikroTik",
     "d4:ca:6d": "MikroTik",
     "e4:8d:8c": "MikroTik",
-
     # Xiaomi
     "00:9e:c8": "Xiaomi",
     "0c:1d:af": "Xiaomi",
@@ -183,7 +169,6 @@ OUI_DATABASE = {
     "18:59:36": "Xiaomi",
     "20:82:c0": "Xiaomi",
     "28:de:65": "Xiaomi",
-
     # Huawei
     "00:18:82": "Huawei",
     "00:1e:10": "Huawei",
@@ -191,29 +176,29 @@ OUI_DATABASE = {
     "00:46:4b": "Huawei",
     "00:e0:fc": "Huawei",
     "04:fe:7f": "Huawei",
-
     # VMWare
     "00:05:69": "VMWare",
     "00:0c:29": "VMWare",
     "00:1c:14": "VMWare",
     "00:50:56": "VMWare",
-
     # VirtualBox
     "08:00:27": "VirtualBox",
 }
 
+
 def resolve_vendor_by_mac(mac_address: str) -> str:
     if not mac_address:
         return "Unknown"
-    
+
     mac_lower = mac_address.lower().replace("-", ":")
     parts = mac_lower.split(":")
     if len(parts) >= 3:
         oui = ":".join(parts[:3])
         if oui in OUI_DATABASE:
             return OUI_DATABASE[oui]
-            
+
     return "Unknown"
+
 
 def classify_device(vendor: str, hostname: str = "", ip_str: str = "") -> str:
     """
@@ -222,34 +207,53 @@ def classify_device(vendor: str, hostname: str = "", ip_str: str = "") -> str:
     """
     vendor_lower = vendor.lower()
     host_lower = hostname.lower() if hostname else ""
-    
+
     # 1. Vendor heuristics
     if "apple" in vendor_lower:
         if any(k in host_lower for k in ["macbook", "mac", "mini", "imac"]):
             return "Mac"
         return "iPhone / iPad"
-    
-    if "microsoft" in vendor_lower or "dell" in vendor_lower or "hp" in vendor_lower or "lenovo" in vendor_lower or "intel" in vendor_lower:
+
+    if (
+        "microsoft" in vendor_lower
+        or "dell" in vendor_lower
+        or "hp" in vendor_lower
+        or "lenovo" in vendor_lower
+        or "intel" in vendor_lower
+    ):
         if "server" in host_lower:
             return "Server"
         return "Desktop"
-    
+
     if "vmware" in vendor_lower or "virtualbox" in vendor_lower:
         return "Virtual Machine"
-        
+
     if "synology" in vendor_lower or "qnap" in vendor_lower:
         return "NAS"
-        
+
     if "raspberry" in vendor_lower:
         return "IoT Device"
-        
-    if "cisco" in vendor_lower or "mikrotik" in vendor_lower or "ubiquiti" in vendor_lower:
+
+    if (
+        "cisco" in vendor_lower
+        or "mikrotik" in vendor_lower
+        or "ubiquiti" in vendor_lower
+    ):
         return "Network Device"
-        
-    if "samsung" in vendor_lower or "xiaomi" in vendor_lower or "huawei" in vendor_lower:
+
+    if (
+        "samsung" in vendor_lower
+        or "xiaomi" in vendor_lower
+        or "huawei" in vendor_lower
+    ):
         return "Mobile Device"
-        
-    if "brother" in vendor_lower or "epson" in vendor_lower or "canon" in vendor_lower or "hp" in vendor_lower:
+
+    if (
+        "brother" in vendor_lower
+        or "epson" in vendor_lower
+        or "canon" in vendor_lower
+        or "hp" in vendor_lower
+    ):
         if "print" in host_lower or "prn" in host_lower:
             return "Printer"
 
@@ -266,5 +270,5 @@ def classify_device(vendor: str, hostname: str = "", ip_str: str = "") -> str:
         return "Printer"
     if any(k in host_lower for k in ["linux", "ubuntu", "debian", "centos", "redhat"]):
         return "Linux Host"
-        
+
     return "Unknown"

@@ -22,7 +22,7 @@ def api_get_timeline():
         event_type=event_type,
         severity=severity,
         limit=limit,
-        offset=offset
+        offset=offset,
     )
 
     return jsonify(data), 200
@@ -50,7 +50,7 @@ def api_create_timeline_event():
         title=title,
         description=description,
         device_id=device_id,
-        metadata=metadata
+        metadata=metadata,
     )
 
     return jsonify({"status": "success", "event_id": event_id}), 201

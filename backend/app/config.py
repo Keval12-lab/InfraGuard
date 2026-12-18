@@ -8,4 +8,4 @@ PING_RETRY_COUNT = int(os.getenv("PING_RETRY_COUNT", "1"))
 
 # Monitoring Engine Configuration Constants
 MONITORING_INTERVAL = int(os.getenv("MONITORING_INTERVAL", "60"))  # seconds
-MONITORING_PACKETS = int(os.getenv("MONITORING_PACKETS", "3"))     # packets per check
+MONITORING_PACKETS = int(os.getenv("MONITORING_PACKETS", "3"))  # packets per check

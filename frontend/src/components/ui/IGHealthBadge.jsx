@@ -1,10 +1,15 @@
 import React from "react";
-import Chip from "@mui/material/Chip";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import ErrorIcon from "@mui/icons-material/Error";
 
-export default function IGHealthBadge({ status = "Healthy", labelOverride, size = "small" }) {
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import ErrorIcon from "@mui/icons-material/Error";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import Chip from "@mui/material/Chip";
+
+export default function IGHealthBadge({
+  status = "Healthy",
+  labelOverride,
+  size = "small",
+}) {
   const normalized = (status || "").toLowerCase();
 
   let color = "success";
@@ -15,7 +20,11 @@ export default function IGHealthBadge({ status = "Healthy", labelOverride, size 
     color = "warning";
     icon = <WarningAmberIcon fontSize="small" />;
     text = "Needs Attention";
-  } else if (normalized.includes("offline") || normalized.includes("action") || normalized.includes("critical")) {
+  } else if (
+    normalized.includes("offline") ||
+    normalized.includes("action") ||
+    normalized.includes("critical")
+  ) {
     color = "error";
     icon = <ErrorIcon fontSize="small" />;
     text = "Action Required";

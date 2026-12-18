@@ -1,6 +1,8 @@
 import React from "react";
+
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+
 import IGCard from "./IGCard";
 
 /**
@@ -12,10 +14,25 @@ import IGCard from "./IGCard";
  * @param {string} color - The theme color string (e.g. "success.main")
  * @param {boolean} isMono - If true, applies monospace font to the value
  */
-export default function IGMetricCard({ title, value, caption, icon: IconComponent, color = "primary.main", isMono = false }) {
+export default function IGMetricCard({
+  title,
+  value,
+  caption,
+  icon: IconComponent,
+  color = "primary.main",
+  isMono = false,
+}) {
   return (
     <IGCard variant="metric" noPadding>
-      <Box sx={{ p: 2.5, "&:last-child": { pb: 2.5 }, display: "flex", flexDirection: "column", height: "100%" }}>
+      <Box
+        sx={{
+          p: 2.5,
+          "&:last-child": { pb: 2.5 },
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+        }}
+      >
         <Box
           sx={{
             display: "flex",

@@ -41,7 +41,9 @@ def fetch_infrastructure_passport(device_id: int) -> Optional[Dict[str, Any]]:
     ip_addr = passport_data.get("ip_address", "0.0.0.0")
     hostname = passport_data.get("hostname") or "Unknown"
     mac = passport_data.get("mac_address") or "N/A"
-    qr_payload = f"INFRAGUARD-PASSPORT:ID={device_id};IP={ip_addr};HOST={hostname};MAC={mac}"
+    qr_payload = (
+        f"INFRAGUARD-PASSPORT:ID={device_id};IP={ip_addr};HOST={hostname};MAC={mac}"
+    )
 
     return {
         "passport": passport_data,
@@ -50,7 +52,7 @@ def fetch_infrastructure_passport(device_id: int) -> Optional[Dict[str, Any]]:
             "days_remaining": days_until_warranty_expiry,
         },
         "qr_payload": qr_payload,
-        "recent_timeline": timeline_events
+        "recent_timeline": timeline_events,
     }
 
 

@@ -2,7 +2,7 @@ import logging
 from flask import Blueprint, jsonify, request
 from ..services.asset_knowledge_service import (
     fetch_infrastructure_passport,
-    save_infrastructure_passport
+    save_infrastructure_passport,
 )
 
 logger = logging.getLogger("infraguard.routes.passport")
@@ -16,7 +16,10 @@ def api_get_passport(device_id: int):
 
     data = fetch_infrastructure_passport(device_id)
     if not data:
-        return jsonify({"status": "error", "message": f"Asset #{device_id} not found."}), 404
+        return (
+            jsonify({"status": "error", "message": f"Asset #{device_id} not found."}),
+            404,
+        )
 
     return jsonify(data), 200
 
@@ -29,7 +32,15 @@ def api_update_passport(device_id: int):
     payload = request.get_json() or {}
     success = save_infrastructure_passport(device_id, payload)
     if not success:
-        return jsonify({"status": "error", "message": f"Failed to update passport for asset #{device_id}."}), 500
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "message": f"Failed to update passport for asset #{device_id}.",
+                }
+            ),
+            500,
+        )
 
     updated_passport = fetch_infrastructure_passport(device_id)
     return jsonify({"status": "success", "data": updated_passport}), 200

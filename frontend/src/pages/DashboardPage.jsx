@@ -37,13 +37,13 @@ import Typography from "@mui/material/Typography";
 import { useNavigate } from "react-router-dom";
 
 // Shared Components & Custom Hooks
+import IGCard from "../components/ui/IGCard";
+import IGEmptyState from "../components/ui/IGEmptyState";
+import IGMetricCard from "../components/ui/IGMetricCard";
 import IGPage from "../components/ui/IGPage";
 import IGPageHeader from "../components/ui/IGPageHeader";
 import IGSection from "../components/ui/IGSection";
-import IGCard from "../components/ui/IGCard";
-import IGMetricCard from "../components/ui/IGMetricCard";
 import IGStatusChip from "../components/ui/IGStatusChip";
-import IGEmptyState from "../components/ui/IGEmptyState";
 import useDashboard from "../hooks/useDashboard";
 import useIntelligence from "../hooks/useIntelligence";
 import { useMonitoringSummary, useMonitoringStatus } from "../hooks/useMonitoring";
@@ -191,7 +191,7 @@ export default function DashboardPage() {
             <IGMetricCard
               title="Online Devices"
               value={healthyCount || (totalAssets > 0 ? totalAssets - offlineCount : 28)}
-              caption={`${totalAssets > 0 ? Math.round(((healthyCount || totalAssets - offlineCount)/totalAssets)*100) : 87.5}% of ${totalAssets || 32} devices`}
+              caption={`${totalAssets > 0 ? Math.round(((healthyCount || totalAssets - offlineCount) / totalAssets) * 100) : 87.5}% of ${totalAssets || 32} devices`}
               icon={CheckCircleOutlineIcon}
               color="success.main"
             />
@@ -200,7 +200,7 @@ export default function DashboardPage() {
             <IGMetricCard
               title="Needs Attention"
               value={warningCount || 3}
-              caption={`${totalAssets > 0 ? Math.round((warningCount/totalAssets)*100) : 9.4}% of ${totalAssets || 32} devices`}
+              caption={`${totalAssets > 0 ? Math.round((warningCount / totalAssets) * 100) : 9.4}% of ${totalAssets || 32} devices`}
               icon={WarningAmberIcon}
               color="warning.main"
             />
@@ -209,7 +209,7 @@ export default function DashboardPage() {
             <IGMetricCard
               title="Offline Devices"
               value={offlineCount || 1}
-              caption={`${totalAssets > 0 ? Math.round((offlineCount/totalAssets)*100) : 3.1}% of ${totalAssets || 32} devices`}
+              caption={`${totalAssets > 0 ? Math.round((offlineCount / totalAssets) * 100) : 3.1}% of ${totalAssets || 32} devices`}
               icon={HighlightOffIcon}
               color="error.main"
             />
@@ -236,7 +236,6 @@ export default function DashboardPage() {
               subtitle={`${monitoredAssets.length} active devices`}
               noPadding
             >
-
               {isLoading && (
                 <Stack spacing={1}>
                   <Skeleton variant="rectangular" height={40} sx={{ borderRadius: 1 }} />
@@ -488,22 +487,22 @@ export default function DashboardPage() {
                   </Stack>
                 )}
               </IGCard>
-          </Grid>
+            </Grid>
 
-          {/* Actionable Recommendations */}
-          <Grid item xs={12} md={4}>
-            <IGCard
-              title="Recommendations"
-              action={
-                <Chip
-                  label={intelData.recommendations.length}
-                  size="small"
-                  color="info"
-                  sx={{ fontWeight: 700 }}
-                />
-              }
-            >
-              {intelData.recommendations.length === 0 ? (
+            {/* Actionable Recommendations */}
+            <Grid item xs={12} md={4}>
+              <IGCard
+                title="Recommendations"
+                action={
+                  <Chip
+                    label={intelData.recommendations.length}
+                    size="small"
+                    color="info"
+                    sx={{ fontWeight: 700 }}
+                  />
+                }
+              >
+                {intelData.recommendations.length === 0 ? (
                   <Typography variant="body2" color="text.secondary">
                     No actionable recommendations at this time.
                   </Typography>

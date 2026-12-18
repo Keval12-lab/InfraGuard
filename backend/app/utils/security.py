@@ -11,6 +11,7 @@ class SecurityValidationError(Exception):
     """
     Custom exception raised when an input or request fails security verification checks.
     """
+
     def __init__(self, message: str, details: Optional[Dict[str, Any]] = None):
         super().__init__(message)
         self.message = message
@@ -36,11 +37,11 @@ def validate_hostname(hostname: str) -> bool:
     """
     if not hostname or not isinstance(hostname, str) or len(hostname) > 253:
         return False
-    
+
     # Remove trailing dot if present
     if hostname.endswith("."):
         hostname = hostname[:-1]
-        
+
     # RFC 1123 hostname validation regex
     hostname_regex = re.compile(
         r"^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?"
@@ -66,13 +67,16 @@ def validate_mac_address(mac: str) -> bool:
     if not mac or not isinstance(mac, str):
         return False
     mac = mac.strip()
-    mac_regex = re.compile(r"^([0-9a-fA-F]{2}[:-]){5}([0-9a-fA-F]{2})$|^[0-9a-fA-F]{12}$")
+    mac_regex = re.compile(
+        r"^([0-9a-fA-F]{2}[:-]){5}([0-9a-fA-F]{2})$|^[0-9a-fA-F]{12}$"
+    )
     return bool(mac_regex.match(mac))
 
 
 def validate_port(port: Any) -> int:
     """
-    Validates and parses a network port number. Returns the port if valid, raises ValueError otherwise.
+    Validates and parses a network port number. Returns the port if valid, raises
+    ValueError otherwise.
     """
     try:
         port_num = int(port)
@@ -83,11 +87,15 @@ def validate_port(port: Any) -> int:
     raise ValueError(f"Invalid network port: {port}")
 
 
-def log_security_event(event_name: str, status: str, details: Dict[str, Any], level: str = "INFO"):
+def log_security_event(
+    event_name: str, status: str, details: Dict[str, Any], level: str = "INFO"
+):
     """
     Logs structured security event data as formatted JSON-like fields.
     """
-    log_msg = f"[SECURITY EVENT] Name: {event_name} | Status: {status} | Details: {details}"
+    log_msg = (
+        f"[SECURITY EVENT] Name: {event_name} | Status: {status} | Details: {details}"
+    )
     if level.upper() == "WARNING":
         logger.warning(log_msg)
     elif level.upper() == "ERROR":
@@ -98,7 +106,8 @@ def log_security_event(event_name: str, status: str, details: Dict[str, Any], le
 
 def enforce_target_validation(target: str, context: str):
     """
-    Centralized validation enforcer. Raises SecurityValidationError if target is invalid.
+    Centralized validation enforcer. Raises SecurityValidationError if target is
+    invalid.
     """
     TargetValidator.validate(target, context)
 
@@ -114,31 +123,43 @@ class TargetValidator:
             log_security_event(
                 event_name="input_validation",
                 status="failed",
-                details={"context": context, "reason": "empty_or_non_string", "target": str(target)},
-                level="WARNING"
+                details={
+                    "context": context,
+                    "reason": "empty_or_non_string",
+                    "target": str(target),
+                },
+                level="WARNING",
             )
             raise SecurityValidationError("Missing or invalid target parameter.")
-            
+
         cleaned_target = target.strip()
-        
+
         # Reject flag injection patterns (inputs starting with hyphen)
         if cleaned_target.startswith("-"):
             log_security_event(
                 event_name="flag_injection_attempt",
                 status="blocked",
                 details={"context": context, "target": cleaned_target},
-                level="WARNING"
+                level="WARNING",
             )
-            raise SecurityValidationError("Command flag injection detected and blocked.")
-            
+            raise SecurityValidationError(
+                "Command flag injection detected and blocked."
+            )
+
         # Check IP or Hostname formatting
         if validate_ip_address(cleaned_target) or validate_hostname(cleaned_target):
             return cleaned_target
-            
+
         log_security_event(
             event_name="input_validation",
             status="failed",
-            details={"context": context, "reason": "invalid_format", "target": cleaned_target},
-            level="WARNING"
+            details={
+                "context": context,
+                "reason": "invalid_format",
+                "target": cleaned_target,
+            },
+            level="WARNING",
         )
-        raise SecurityValidationError(f"Target address '{cleaned_target}' failed DNS/IP formatting rules.")
+        raise SecurityValidationError(
+            f"Target address '{cleaned_target}' failed DNS/IP formatting rules."
+        )

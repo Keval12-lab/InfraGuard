@@ -1,37 +1,37 @@
 from typing import Dict, Any, List
 
+
 class RecommendationEngine:
     """
     Recommendation Engine: Acts as the IT Troubleshooting Assistant.
-    Generates actionable fix suggestions and calculates the overall Network Health Score.
+    Generates actionable fix suggestions and calculates the overall Network Health
+    Score.
     """
-    
+
     @staticmethod
     def get_troubleshooting(dev: Dict[str, Any]) -> Dict[str, Any]:
         is_reachable = dev.get("reachable", True)
-        
+
         if is_reachable:
             return {
                 "status_summary": "Device is online and responding normally.",
                 "possible_reasons": [],
-                "what_you_can_try": [
-                    "No action required. Connection is healthy."
-                ]
+                "what_you_can_try": ["No action required. Connection is healthy."],
             }
-            
+
         return {
             "status_summary": "Device is not responding on the network.",
             "possible_reasons": [
                 "Device is powered off or sleeping",
                 "Network cable is unplugged or Wi-Fi is disconnected",
-                "Local firewall is blocking network probes"
+                "Local firewall is blocking network probes",
             ],
             "what_you_can_try": [
                 "Check device power supply and cable",
                 "Verify router port or Wi-Fi connection",
                 "Try pinging the device again",
-                "Run a fresh network scan"
-            ]
+                "Run a fresh network scan",
+            ],
         }
 
     @staticmethod
@@ -40,7 +40,7 @@ class RecommendationEngine:
             return {
                 "score": 100,
                 "label": "Excellent",
-                "summary": "No devices discovered yet."
+                "summary": "No devices discovered yet.",
             }
 
         total = len(devices)
@@ -63,5 +63,5 @@ class RecommendationEngine:
         return {
             "score": score,
             "label": label,
-            "summary": f"{online} of {total} devices operational. {offline} offline."
+            "summary": f"{online} of {total} devices operational. {offline} offline.",
         }

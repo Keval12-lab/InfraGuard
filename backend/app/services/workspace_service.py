@@ -5,27 +5,31 @@ import platform
 import logging
 import re
 from typing import Dict, Any, Optional
-from ..database.db import log_terminal_command, get_terminal_history
+from ..database.db import log_terminal_command
 from ..utils.security import enforce_target_validation
 
 logger = logging.getLogger("infraguard.workspace")
 
 
-def run_ping_tool(target_ip: str, count: int = 4, asset_id: Optional[int] = None) -> Dict[str, Any]:
+def run_ping_tool(
+    target_ip: str, count: int = 4, asset_id: Optional[int] = None
+) -> Dict[str, Any]:
     """
     Executes ICMP ping diagnostic tool against target IP.
     """
     enforce_target_validation(target_ip, "service_ping_tool")
     start_time = time.time()
     system_os = platform.system().lower()
-    
+
     if system_os == "windows":
         cmd = ["ping", "-n", str(count), target_ip]
     else:
         cmd = ["ping", "-c", str(count), target_ip]
 
     try:
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=10)
+        res = subprocess.run(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=10
+        )
         output_text = res.stdout if res.stdout else res.stderr
         duration_ms = round((time.time() - start_time) * 1000, 2)
         success = res.returncode == 0
@@ -36,7 +40,7 @@ def run_ping_tool(target_ip: str, count: int = 4, asset_id: Optional[int] = None
             command_str=command_str,
             output_text=output_text,
             duration_ms=duration_ms,
-            asset_id=asset_id
+            asset_id=asset_id,
         )
 
         return {
@@ -45,23 +49,31 @@ def run_ping_tool(target_ip: str, count: int = 4, asset_id: Optional[int] = None
             "command": command_str,
             "target": target_ip,
             "output": output_text,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }
     except Exception as e:
         duration_ms = round((time.time() - start_time) * 1000, 2)
         err_msg = f"Ping failed: {str(e)}"
-        log_terminal_command(tool_name="Ping", command_str=f"ping {target_ip}", output_text=err_msg, duration_ms=duration_ms, asset_id=asset_id)
+        log_terminal_command(
+            tool_name="Ping",
+            command_str=f"ping {target_ip}",
+            output_text=err_msg,
+            duration_ms=duration_ms,
+            asset_id=asset_id,
+        )
         return {
             "success": False,
             "tool": "Ping",
             "command": f"ping {target_ip}",
             "target": target_ip,
             "output": err_msg,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }
 
 
-def run_port_check_tool(target_ip: str, port: int, asset_id: Optional[int] = None) -> Dict[str, Any]:
+def run_port_check_tool(
+    target_ip: str, port: int, asset_id: Optional[int] = None
+) -> Dict[str, Any]:
     """
     Tests TCP socket connectivity on specified port.
     """
@@ -71,9 +83,21 @@ def run_port_check_tool(target_ip: str, port: int, asset_id: Optional[int] = Non
     sock.settimeout(2.5)
 
     known_ports = {
-        21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
-        110: "POP3", 139: "NetBIOS", 443: "HTTPS", 445: "SMB", 1433: "MSSQL",
-        3306: "MySQL", 3389: "RDP", 5432: "PostgreSQL", 8080: "HTTP-Alt"
+        21: "FTP",
+        22: "SSH",
+        23: "Telnet",
+        25: "SMTP",
+        53: "DNS",
+        80: "HTTP",
+        110: "POP3",
+        139: "NetBIOS",
+        443: "HTTPS",
+        445: "SMB",
+        1433: "MSSQL",
+        3306: "MySQL",
+        3389: "RDP",
+        5432: "PostgreSQL",
+        8080: "HTTP-Alt",
     }
     service_name = known_ports.get(port, "Custom Service")
 
@@ -81,7 +105,7 @@ def run_port_check_tool(target_ip: str, port: int, asset_id: Optional[int] = Non
         conn_res = sock.connect_ex((target_ip, port))
         sock.close()
         duration_ms = round((time.time() - start_time) * 1000, 2)
-        is_open = (conn_res == 0)
+        is_open = conn_res == 0
 
         output_text = (
             f"[Port Check] Host: {target_ip} | Port: {port} ({service_name})\n"
@@ -90,7 +114,13 @@ def run_port_check_tool(target_ip: str, port: int, asset_id: Optional[int] = Non
         )
         command_str = f"nc -zv {target_ip} {port}"
 
-        log_terminal_command(tool_name="Port Check", command_str=command_str, output_text=output_text, duration_ms=duration_ms, asset_id=asset_id)
+        log_terminal_command(
+            tool_name="Port Check",
+            command_str=command_str,
+            output_text=output_text,
+            duration_ms=duration_ms,
+            asset_id=asset_id,
+        )
 
         return {
             "success": is_open,
@@ -100,12 +130,18 @@ def run_port_check_tool(target_ip: str, port: int, asset_id: Optional[int] = Non
             "service": service_name,
             "status": "OPEN" if is_open else "CLOSED",
             "output": output_text,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }
     except Exception as e:
         duration_ms = round((time.time() - start_time) * 1000, 2)
         output_text = f"Port check error on {target_ip}:{port} -> {str(e)}"
-        log_terminal_command(tool_name="Port Check", command_str=f"nc -zv {target_ip} {port}", output_text=output_text, duration_ms=duration_ms, asset_id=asset_id)
+        log_terminal_command(
+            tool_name="Port Check",
+            command_str=f"nc -zv {target_ip} {port}",
+            output_text=output_text,
+            duration_ms=duration_ms,
+            asset_id=asset_id,
+        )
         return {
             "success": False,
             "tool": "Port Check",
@@ -114,7 +150,7 @@ def run_port_check_tool(target_ip: str, port: int, asset_id: Optional[int] = Non
             "service": service_name,
             "status": "ERROR",
             "output": output_text,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }
 
 
@@ -138,7 +174,6 @@ def run_dns_lookup_tool(query: str, asset_id: Optional[int] = None) -> Dict[str,
             host_info = socket.gethostbyaddr(query)
             primary_name = host_info[0]
             aliases = host_info[1]
-            ip_addresses = host_info[2]
             output_text = (
                 f"[DNS Reverse Lookup] IP: {query}\n"
                 f"Resolved Hostname: {primary_name}\n"
@@ -154,29 +189,45 @@ def run_dns_lookup_tool(query: str, asset_id: Optional[int] = None) -> Dict[str,
 
         duration_ms = round((time.time() - start_time) * 1000, 2)
         command_str = f"nslookup {query}"
-        log_terminal_command(tool_name="DNS Lookup", command_str=command_str, output_text=output_text, duration_ms=duration_ms, asset_id=asset_id)
+        log_terminal_command(
+            tool_name="DNS Lookup",
+            command_str=command_str,
+            output_text=output_text,
+            duration_ms=duration_ms,
+            asset_id=asset_id,
+        )
 
         return {
             "success": True,
             "tool": "DNS Lookup",
             "query": query,
             "output": output_text,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }
     except Exception as e:
         duration_ms = round((time.time() - start_time) * 1000, 2)
-        output_text = f"[DNS Lookup Failed] Query '{query}' could not be resolved: {str(e)}"
-        log_terminal_command(tool_name="DNS Lookup", command_str=f"nslookup {query}", output_text=output_text, duration_ms=duration_ms, asset_id=asset_id)
+        output_text = (
+            f"[DNS Lookup Failed] Query '{query}' could not be resolved: {str(e)}"
+        )
+        log_terminal_command(
+            tool_name="DNS Lookup",
+            command_str=f"nslookup {query}",
+            output_text=output_text,
+            duration_ms=duration_ms,
+            asset_id=asset_id,
+        )
         return {
             "success": False,
             "tool": "DNS Lookup",
             "query": query,
             "output": output_text,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }
 
 
-def send_wake_on_lan_tool(mac_address: str, asset_id: Optional[int] = None) -> Dict[str, Any]:
+def send_wake_on_lan_tool(
+    mac_address: str, asset_id: Optional[int] = None
+) -> Dict[str, Any]:
     """
     Sends magic packet over UDP broadcast (port 9) to wake up host.
     """
@@ -186,8 +237,11 @@ def send_wake_on_lan_tool(mac_address: str, asset_id: Optional[int] = None) -> D
         return {
             "success": False,
             "tool": "Wake-on-LAN",
-            "output": f"Invalid MAC address format '{mac_address}'. Required: 12 hex chars e.g. AA:BB:CC:DD:EE:FF",
-            "duration_ms": 0.0
+            "output": (
+                f"Invalid MAC address format '{mac_address}'. Required: 12 hex chars"
+                " e.g. AA:BB:CC:DD:EE:FF"
+            ),
+            "duration_ms": 0.0,
         }
 
     try:
@@ -200,29 +254,41 @@ def send_wake_on_lan_tool(mac_address: str, asset_id: Optional[int] = None) -> D
         sock.close()
 
         duration_ms = round((time.time() - start_time) * 1000, 2)
-        formatted_mac = ":".join(clean_mac[i:i+2] for i in range(0, 12, 2)).upper()
+        formatted_mac = ":".join(clean_mac[i : i + 2] for i in range(0, 12, 2)).upper()
         output_text = (
-            f"[Wake-on-LAN] Magic packet transmitted successfully!\n"
+            "[Wake-on-LAN] Magic packet transmitted successfully!\n"
             f"Target MAC: {formatted_mac}\n"
-            f"Broadcast Target: 255.255.255.255:9"
+            "Broadcast Target: 255.255.255.255:9"
         )
         command_str = f"wol {formatted_mac}"
-        log_terminal_command(tool_name="Wake-on-LAN", command_str=command_str, output_text=output_text, duration_ms=duration_ms, asset_id=asset_id)
+        log_terminal_command(
+            tool_name="Wake-on-LAN",
+            command_str=command_str,
+            output_text=output_text,
+            duration_ms=duration_ms,
+            asset_id=asset_id,
+        )
 
         return {
             "success": True,
             "tool": "Wake-on-LAN",
             "mac": formatted_mac,
             "output": output_text,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }
     except Exception as e:
         duration_ms = round((time.time() - start_time) * 1000, 2)
         output_text = f"Wake-on-LAN packet failed: {str(e)}"
-        log_terminal_command(tool_name="Wake-on-LAN", command_str=f"wol {mac_address}", output_text=output_text, duration_ms=duration_ms, asset_id=asset_id)
+        log_terminal_command(
+            tool_name="Wake-on-LAN",
+            command_str=f"wol {mac_address}",
+            output_text=output_text,
+            duration_ms=duration_ms,
+            asset_id=asset_id,
+        )
         return {
             "success": False,
             "tool": "Wake-on-LAN",
             "output": output_text,
-            "duration_ms": duration_ms
+            "duration_ms": duration_ms,
         }

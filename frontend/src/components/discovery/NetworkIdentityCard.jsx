@@ -56,7 +56,12 @@ const CopyableField = ({ label, value, onCopy }) => {
   );
 };
 
-export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefetching }) {
+export default function NetworkIdentityCard({
+  data,
+  isLoading,
+  onRefresh,
+  isRefetching,
+}) {
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState("success");
   const [toastOpen, setToastOpen] = useState(false);
@@ -94,7 +99,13 @@ export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefe
         }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+            }}
+          >
             <SectionHeader
               title="Network Identity"
               description="Detected system & network context."
@@ -107,7 +118,10 @@ export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefe
                 color="primary"
                 sx={{ bgcolor: "primary.50", "&:hover": { bgcolor: "primary.100" } }}
               >
-                <RefreshIcon fontSize="small" sx={{ animation: isRefetching ? "spin 1s linear infinite" : "none" }} />
+                <RefreshIcon
+                  fontSize="small"
+                  sx={{ animation: isRefetching ? "spin 1s linear infinite" : "none" }}
+                />
               </IconButton>
             </Tooltip>
           </Box>
@@ -116,7 +130,10 @@ export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefe
             {isLoading ? (
               <>
                 {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-                  <Box key={i} sx={{ display: "flex", justifyContent: "space-between", py: 1.2 }}>
+                  <Box
+                    key={i}
+                    sx={{ display: "flex", justifyContent: "space-between", py: 1.2 }}
+                  >
                     <Skeleton variant="text" width="30%" height={24} />
                     <Skeleton variant="text" width="40%" height={24} />
                   </Box>
@@ -124,8 +141,16 @@ export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefe
               </>
             ) : (
               <>
-                <CopyableField label="Hostname" value={data?.hostname} onCopy={handleCopySuccess} />
-                <CopyableField label="User" value={data?.current_user} onCopy={handleCopySuccess} />
+                <CopyableField
+                  label="Hostname"
+                  value={data?.hostname}
+                  onCopy={handleCopySuccess}
+                />
+                <CopyableField
+                  label="User"
+                  value={data?.current_user}
+                  onCopy={handleCopySuccess}
+                />
                 <Box
                   sx={{
                     display: "flex",
@@ -160,10 +185,26 @@ export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefe
                     {data?.interface_name || "Unknown"} ({data?.interface_type || "N/A"})
                   </Typography>
                 </Box>
-                <CopyableField label="MAC Address" value={data?.mac_address} onCopy={handleCopySuccess} />
-                <CopyableField label="Local IP" value={data?.local_ip} onCopy={handleCopySuccess} />
-                <CopyableField label="Gateway" value={data?.default_gateway} onCopy={handleCopySuccess} />
-                <CopyableField label="Public IP" value={data?.public_ip} onCopy={handleCopySuccess} />
+                <CopyableField
+                  label="MAC Address"
+                  value={data?.mac_address}
+                  onCopy={handleCopySuccess}
+                />
+                <CopyableField
+                  label="Local IP"
+                  value={data?.local_ip}
+                  onCopy={handleCopySuccess}
+                />
+                <CopyableField
+                  label="Gateway"
+                  value={data?.default_gateway}
+                  onCopy={handleCopySuccess}
+                />
+                <CopyableField
+                  label="Public IP"
+                  value={data?.public_ip}
+                  onCopy={handleCopySuccess}
+                />
                 <Box
                   sx={{
                     display: "flex",
@@ -181,7 +222,14 @@ export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefe
                     {data?.isp || "Not Detected"}
                   </Typography>
                 </Box>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", py: 1.2 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    py: 1.2,
+                  }}
+                >
                   <Typography variant="body2" color="text.secondary">
                     Internet:
                   </Typography>
@@ -195,14 +243,18 @@ export default function NetworkIdentityCard({ data, isLoading, onRefresh, isRefe
           </Box>
         </CardContent>
       </Card>
-      
+
       <Snackbar
         open={toastOpen}
         autoHideDuration={3000}
         onClose={() => setToastOpen(false)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
-        <Alert onClose={() => setToastOpen(false)} severity={toastSeverity} sx={{ width: "100%" }}>
+        <Alert
+          onClose={() => setToastOpen(false)}
+          severity={toastSeverity}
+          sx={{ width: "100%" }}
+        >
           {toastMessage}
         </Alert>
       </Snackbar>

@@ -84,7 +84,9 @@ def api_wol_tool():
     asset_id = data.get("asset_id")
 
     if not mac or not validate_mac_address(mac):
-        raise SecurityValidationError("Invalid MAC address format. Required: 12 hex characters.")
+        raise SecurityValidationError(
+            "Invalid MAC address format. Required: 12 hex characters."
+        )
 
     result = send_wake_on_lan_tool(mac_address=mac, asset_id=asset_id)
     return jsonify(result), 200

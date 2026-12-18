@@ -1,8 +1,10 @@
 import React from "react";
+
+import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
+
 import { TOKENS } from "../../theme/designTokens";
 
 /**
@@ -15,8 +17,15 @@ import { TOKENS } from "../../theme/designTokens";
  * @param {boolean} noPadding - If true, removes padding from CardContent
  * @param {object} sx - Additional styles
  */
-export default function IGCard({ title, subtitle, action, variant = "default", children, noPadding = false, sx = {} }) {
-  
+export default function IGCard({
+  title,
+  subtitle,
+  action,
+  variant = "default",
+  children,
+  noPadding = false,
+  sx = {},
+}) {
   let variantStyles = {};
   if (variant === "metric") {
     variantStyles = { p: 1, textAlign: "center" };
@@ -37,7 +46,12 @@ export default function IGCard({ title, subtitle, action, variant = "default", c
         transition: "all 0.2s ease-in-out",
         "&:hover": {
           boxShadow: TOKENS.SHADOW.hover,
-          borderColor: variant === "danger" ? "error.dark" : variant === "success" ? "success.dark" : "primary.main",
+          borderColor:
+            variant === "danger"
+              ? "error.dark"
+              : variant === "success"
+                ? "success.dark"
+                : "primary.main",
         },
         ...variantStyles,
         ...sx,
@@ -60,7 +74,11 @@ export default function IGCard({ title, subtitle, action, variant = "default", c
               </Typography>
             )}
             {subtitle && (
-              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontWeight: 600 }}
+              >
                 {subtitle}
               </Typography>
             )}
@@ -71,9 +89,16 @@ export default function IGCard({ title, subtitle, action, variant = "default", c
       <CardContent
         sx={{
           flexGrow: 1,
-          p: noPadding ? 0 : (variant === "metric" ? 2 : 3),
-          pt: (title || action) && !noPadding ? 1 : (noPadding ? 0 : (variant === "metric" ? 2 : 3)),
-          "&:last-child": { pb: noPadding ? 0 : (variant === "metric" ? 2 : 3) },
+          p: noPadding ? 0 : variant === "metric" ? 2 : 3,
+          pt:
+            (title || action) && !noPadding
+              ? 1
+              : noPadding
+                ? 0
+                : variant === "metric"
+                  ? 2
+                  : 3,
+          "&:last-child": { pb: noPadding ? 0 : variant === "metric" ? 2 : 3 },
         }}
       >
         {children}
