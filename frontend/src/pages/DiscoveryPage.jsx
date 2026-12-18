@@ -273,7 +273,7 @@ export default function DiscoveryPage() {
                     onClick={async () => {
                       try {
                         setErrorMessage(null);
-                        const res = await fetch("/api/v1/discovery/demo");
+                        const res = await window.fetch("/api/v1/discovery/demo");
                         const json = await res.json();
                         if (json.status === "success") {
                           setScanResult(json.data);
