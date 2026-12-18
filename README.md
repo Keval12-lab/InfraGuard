@@ -16,7 +16,17 @@ InfraGuard is an evidence-based IT Infrastructure Visibility and Troubleshooting
 
 InfraGuard helps IT support teams review device evidence and investigate gaps in a network inventory. For a local review, use an authorized lab and sample records. Keep device identifiers and reports private.
 
-[Architecture](#%EF%B8%8F-system-architecture) · [Local setup](#%EF%B8%8F-local-development--setup) · [Verification](#-verification-gates)
+### How a device reaches the dashboard
+
+```mermaid
+flowchart TD
+  A[Device observations] --> B[Evidence and confidence assessment]
+  B --> C[Flask API]
+  C <--> D[(SQLite)]
+  C --> E[React dashboard]
+```
+
+[Workspace scripts](package.json) · [Backend setup](backend/package.json) · [Python dependencies](backend/requirements.txt)
 
 ## 🚀 The InfraGuard Product Family
 
