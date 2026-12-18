@@ -39,18 +39,19 @@ logger = logging.getLogger("infraguard.intelligence")
 
 # ─── Weights ──────────────────────────────────────────────────────────────────
 W_STATUS = 0.40
-W_AVAIL  = 0.30
-W_LAT    = 0.15
-W_LOSS   = 0.15
+W_AVAIL = 0.30
+W_LAT = 0.15
+W_LOSS = 0.15
 
 STALE_THRESHOLD_DAYS = 30
-HIGH_LATENCY_MS      = 100
+HIGH_LATENCY_MS = 100
 HIGH_PACKET_LOSS_PCT = 10.0
 
 CRITICAL_DEVICE_KEYWORDS = ["gateway", "router", "server", "switch", "firewall"]
 
 
 # ─── Health Score ─────────────────────────────────────────────────────────────
+
 
 def _calculate_health_score(assets: List[Dict], mon: Dict) -> int:
     """Return an integer health score 0–100."""
@@ -73,13 +74,14 @@ def _calculate_health_score(assets: List[Dict], mon: Dict) -> int:
     raw = (
         W_STATUS * status_score
         + W_AVAIL * avg_avail
-        + W_LAT   * latency_score
-        + W_LOSS  * loss_score
+        + W_LAT * latency_score
+        + W_LOSS * loss_score
     )
     return max(0, min(100, round(raw)))
 
 
 # ─── Individual detectors ─────────────────────────────────────────────────────
+
 
 def _detect_duplicate_ips(assets: List[Dict]) -> List[Dict]:
     """Rule: flag any IP address that appears more than once."""
@@ -87,14 +89,16 @@ def _detect_duplicate_ips(assets: List[Dict]) -> List[Dict]:
     dupes = [ip for ip, cnt in ip_counts.items() if cnt > 1]
     findings = []
     for ip in dupes:
-        findings.append({
-            "type": "duplicate_ip",
-            "severity": "warning",
-            "title": "Duplicate IP Address Detected",
-            "detail": f"IP address {ip} is registered to multiple asset records.",
-            "affected_ip": ip,
-            "rule": "Unique IP constraint violation check.",
-        })
+        findings.append(
+            {
+                "type": "duplicate_ip",
+                "severity": "warning",
+                "title": "Duplicate IP Address Detected",
+                "detail": f"IP address {ip} is registered to multiple asset records.",
+                "affected_ip": ip,
+                "rule": "Unique IP constraint violation check.",
+            }
+        )
     return findings
 
 
@@ -112,15 +116,21 @@ def _detect_stale_assets(assets: List[Dict]) -> List[Dict]:
                 last_seen = last_seen.replace(tzinfo=timezone.utc)
             if last_seen < cutoff:
                 days_ago = (datetime.now(timezone.utc) - last_seen).days
-                findings.append({
-                    "type": "stale_asset",
-                    "severity": "info",
-                    "title": "Stale Asset Detected",
-                    "detail": f"Asset #{a['id']} ({a['ip_address']}) has not been seen for {days_ago} days.",
-                    "affected_ip": a["ip_address"],
-                    "asset_id": a["id"],
-                    "rule": f"No activity in ≥ {STALE_THRESHOLD_DAYS} days.",
-                })
+                findings.append(
+                    {
+                        "type": "stale_asset",
+                        "severity": "info",
+                        "title": "Stale Asset Detected",
+                        "detail": (
+                            f"Asset #{a['id']} ({a['ip_address']}) has not"
+                            " been seen for"
+                            f" {days_ago} days."
+                        ),
+                        "affected_ip": a["ip_address"],
+                        "asset_id": a["id"],
+                        "rule": f"No activity in ≥ {STALE_THRESHOLD_DAYS} days.",
+                    }
+                )
         except (ValueError, TypeError):
             pass
     return findings
@@ -132,16 +142,21 @@ def _detect_high_latency(assets: List[Dict]) -> List[Dict]:
     for a in assets:
         lat = a.get("latency_ms", 0.0) or 0.0
         if lat > HIGH_LATENCY_MS:
-            findings.append({
-                "type": "high_latency",
-                "severity": "warning",
-                "title": "High Latency Detected",
-                "detail": f"Asset #{a['id']} ({a['ip_address']}) reports {lat} ms latency (threshold: {HIGH_LATENCY_MS} ms).",
-                "affected_ip": a["ip_address"],
-                "asset_id": a["id"],
-                "value": lat,
-                "rule": f"Latency > {HIGH_LATENCY_MS} ms.",
-            })
+            findings.append(
+                {
+                    "type": "high_latency",
+                    "severity": "warning",
+                    "title": "High Latency Detected",
+                    "detail": (
+                        f"Asset #{a['id']} ({a['ip_address']}) reports {lat} ms latency"
+                        f" (threshold: {HIGH_LATENCY_MS} ms)."
+                    ),
+                    "affected_ip": a["ip_address"],
+                    "asset_id": a["id"],
+                    "value": lat,
+                    "rule": f"Latency > {HIGH_LATENCY_MS} ms.",
+                }
+            )
     return findings
 
 
@@ -151,16 +166,22 @@ def _detect_high_packet_loss(assets: List[Dict]) -> List[Dict]:
     for a in assets:
         loss = a.get("packet_loss", 0.0) or 0.0
         if loss > HIGH_PACKET_LOSS_PCT:
-            findings.append({
-                "type": "high_packet_loss",
-                "severity": "warning",
-                "title": "High Packet Loss Detected",
-                "detail": f"Asset #{a['id']} ({a['ip_address']}) reports {loss}% packet loss (threshold: {HIGH_PACKET_LOSS_PCT}%).",
-                "affected_ip": a["ip_address"],
-                "asset_id": a["id"],
-                "value": loss,
-                "rule": f"Packet loss > {HIGH_PACKET_LOSS_PCT}%.",
-            })
+            findings.append(
+                {
+                    "type": "high_packet_loss",
+                    "severity": "warning",
+                    "title": "High Packet Loss Detected",
+                    "detail": (
+                        f"Asset #{a['id']} ({a['ip_address']}) reports {loss}%"
+                        " packet loss"
+                        f" (threshold: {HIGH_PACKET_LOSS_PCT}%)."
+                    ),
+                    "affected_ip": a["ip_address"],
+                    "asset_id": a["id"],
+                    "value": loss,
+                    "rule": f"Packet loss > {HIGH_PACKET_LOSS_PCT}%.",
+                }
+            )
     return findings
 
 
@@ -177,21 +198,27 @@ def _detect_offline_critical_devices(assets: List[Dict]) -> List[Dict]:
         combined = f"{dev_type} {dev_name} {hostname}"
         for kw in CRITICAL_DEVICE_KEYWORDS:
             if kw in combined:
-                findings.append({
-                    "type": "offline_critical",
-                    "severity": "critical",
-                    "title": f"Critical Device Offline — {kw.title()}",
-                    "detail": f"Asset #{a['id']} ({a['ip_address']}, {a.get('device_name','')}) is offline. "
-                              f"Device matched critical keyword '{kw}'.",
-                    "affected_ip": a["ip_address"],
-                    "asset_id": a["id"],
-                    "rule": f"Offline device matching critical keyword: {kw}.",
-                })
+                findings.append(
+                    {
+                        "type": "offline_critical",
+                        "severity": "critical",
+                        "title": f"Critical Device Offline — {kw.title()}",
+                        "detail": (
+                            f"Asset #{a['id']} ({a['ip_address']},"
+                            f" {a.get('device_name', '')}) is offline. Device matched"
+                            f" critical keyword '{kw}'."
+                        ),
+                        "affected_ip": a["ip_address"],
+                        "asset_id": a["id"],
+                        "rule": f"Offline device matching critical keyword: {kw}.",
+                    }
+                )
                 break  # one finding per device
     return findings
 
 
 # ─── Recommendations ──────────────────────────────────────────────────────────
+
 
 def _generate_recommendations(
     assets: List[Dict],
@@ -207,55 +234,84 @@ def _generate_recommendations(
 
     if "stale_asset" in types_found:
         count = sum(1 for f in findings if f["type"] == "stale_asset")
-        recs.append({
-            "priority": "medium",
-            "title": "Remove Stale Assets",
-            "detail": f"{count} asset(s) have not been seen for over {STALE_THRESHOLD_DAYS} days. "
-                      "Consider removing them or running a new discovery scan to re-validate.",
-        })
+        recs.append(
+            {
+                "priority": "medium",
+                "title": "Remove Stale Assets",
+                "detail": (
+                    f"{count} asset(s) have not been seen for over"
+                    f" {STALE_THRESHOLD_DAYS}"
+                    " days. Consider removing them or running a new discovery scan to"
+                    " re-validate."
+                ),
+            }
+        )
 
     if "high_latency" in types_found:
         count = sum(1 for f in findings if f["type"] == "high_latency")
-        recs.append({
-            "priority": "high",
-            "title": "Investigate High Latency",
-            "detail": f"{count} asset(s) exceed {HIGH_LATENCY_MS} ms latency. "
-                      "Check network congestion, switch port configuration, or cable quality.",
-        })
+        recs.append(
+            {
+                "priority": "high",
+                "title": "Investigate High Latency",
+                "detail": (
+                    f"{count} asset(s) exceed {HIGH_LATENCY_MS} ms latency. "
+                    "Check network congestion, switch port configuration, or"
+                    " cable quality."
+                ),
+            }
+        )
 
     if "high_packet_loss" in types_found:
         count = sum(1 for f in findings if f["type"] == "high_packet_loss")
-        recs.append({
-            "priority": "high",
-            "title": "Review Packet Loss",
-            "detail": f"{count} asset(s) exceed {HIGH_PACKET_LOSS_PCT}% packet loss. "
-                      "Inspect switch buffers, duplex mismatches, or wireless interference.",
-        })
+        recs.append(
+            {
+                "priority": "high",
+                "title": "Review Packet Loss",
+                "detail": (
+                    f"{count} asset(s) exceed {HIGH_PACKET_LOSS_PCT}% packet loss. "
+                    "Inspect switch buffers, duplex mismatches, or wireless"
+                    " interference."
+                ),
+            }
+        )
 
     if "offline_critical" in types_found:
-        recs.append({
-            "priority": "critical",
-            "title": "Restore Critical Infrastructure",
-            "detail": "One or more gateway / router / server devices are offline. "
-                      "Immediate investigation is required to restore network connectivity.",
-        })
+        recs.append(
+            {
+                "priority": "critical",
+                "title": "Restore Critical Infrastructure",
+                "detail": (
+                    "One or more gateway / router / server devices are offline. "
+                    "Immediate investigation is required to restore network"
+                    " connectivity."
+                ),
+            }
+        )
 
     if "duplicate_ip" in types_found:
-        recs.append({
-            "priority": "medium",
-            "title": "Resolve Duplicate IP Conflicts",
-            "detail": "Duplicate IP addresses detected in the asset repository. "
-                      "This may indicate DHCP misconfiguration or manual IP conflicts.",
-        })
+        recs.append(
+            {
+                "priority": "medium",
+                "title": "Resolve Duplicate IP Conflicts",
+                "detail": (
+                    "Duplicate IP addresses detected in the asset repository. "
+                    "This may indicate DHCP misconfiguration or manual IP conflicts."
+                ),
+            }
+        )
 
     # Discovery freshness
     if not discovery_history:
-        recs.append({
-            "priority": "low",
-            "title": "Run Network Discovery",
-            "detail": "No discovery scans have been recorded. "
-                      "Run a network discovery scan to populate the asset repository.",
-        })
+        recs.append(
+            {
+                "priority": "low",
+                "title": "Run Network Discovery",
+                "detail": (
+                    "No discovery scans have been recorded. "
+                    "Run a network discovery scan to populate the asset repository."
+                ),
+            }
+        )
     elif len(discovery_history) > 0:
         latest = discovery_history[0]
         scanned_at = latest.get("scanned_at", "")
@@ -265,12 +321,16 @@ def _generate_recommendations(
                 scan_dt = scan_dt.replace(tzinfo=timezone.utc)
             age_hours = (datetime.now(timezone.utc) - scan_dt).total_seconds() / 3600
             if age_hours > 24:
-                recs.append({
-                    "priority": "low",
-                    "title": "Schedule Discovery Rescan",
-                    "detail": f"Last discovery was {round(age_hours)} hours ago. "
-                              "Run a fresh scan to ensure the asset inventory is current.",
-                })
+                recs.append(
+                    {
+                        "priority": "low",
+                        "title": "Schedule Discovery Rescan",
+                        "detail": (
+                            f"Last discovery was {round(age_hours)} hours ago. "
+                            "Run a fresh scan to ensure the asset inventory is current."
+                        ),
+                    }
+                )
         except (ValueError, TypeError):
             pass
 
@@ -278,6 +338,7 @@ def _generate_recommendations(
 
 
 # ─── Public API ───────────────────────────────────────────────────────────────
+
 
 def get_intelligence_summary() -> Dict[str, Any]:
     """
@@ -297,11 +358,16 @@ def get_intelligence_summary() -> Dict[str, Any]:
             "critical_alerts": [],
             "warnings": [],
             "info": [],
-            "recommendations": [{
-                "priority": "low",
-                "title": "Run Network Discovery",
-                "detail": "Run your first network discovery to generate infrastructure insights.",
-            }],
+            "recommendations": [
+                {
+                    "priority": "low",
+                    "title": "Run Network Discovery",
+                    "detail": (
+                        "Run your first network discovery to generate infrastructure"
+                        " insights."
+                    ),
+                }
+            ],
         }
 
     # Run all detectors
@@ -314,8 +380,8 @@ def get_intelligence_summary() -> Dict[str, Any]:
 
     # Classify
     critical_alerts = [f for f in findings if f["severity"] == "critical"]
-    warnings        = [f for f in findings if f["severity"] == "warning"]
-    info            = [f for f in findings if f["severity"] == "info"]
+    warnings = [f for f in findings if f["severity"] == "warning"]
+    info = [f for f in findings if f["severity"] == "info"]
 
     # Health score
     score = _calculate_health_score(assets, mon)

@@ -22,15 +22,18 @@ class Settings:
         if origins == "*":
             origin_list = ["*"]
         else:
-            origin_list = [origin.strip() for origin in origins.split(",") if origin.strip()]
-            
+            origin_list = [
+                origin.strip() for origin in origins.split(",") if origin.strip()
+            ]
+
         hsts_str = os.getenv("SECURITY_HSTS_ENABLED", "true").lower()
-        csp_str = os.getenv("SECURITY_CSP", "default-src 'none'; frame-ancestors 'none';")
-        
+        csp_str = os.getenv(
+            "SECURITY_CSP", "default-src 'none'; frame-ancestors 'none';"
+        )
+
         jwt_secret_val = os.getenv("JWT_SECRET")
-        if not jwt_secret_val:
-            # Fallback for dev/test environments while logging security notice
-            jwt_secret_val = "infraguard-enterprise-pilot-secret-key-2026-secure"
+        if not jwt_secret_val or not jwt_secret_val.strip():
+            raise RuntimeError("Configure JWT_SECRET before starting InfraGuard.")
 
         return cls(
             app_name=os.getenv("APP_NAME", "InfraGuard"),

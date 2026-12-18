@@ -2,7 +2,7 @@
 
 > **Permanent Identity Statement:**  
 > InfraGuard is an **Evidence-Based IT Operations & Troubleshooting Assistant**.  
-> It is **NOT** a raw network scanner, **NOT** a passive monitor, and **NOT** a complex enterprise asset tool.  
+> It is **NOT** a raw network scanner, **NOT** a passive monitor, and **NOT** a complex enterprise asset tool.
 
 ---
 
@@ -10,8 +10,8 @@
 
 1. **One Screen = One Purpose** — Every view must address a single clear user goal.
 2. **Show Problems, Not Data** — Highlight actionable issues before dumping telemetry.
-3. **Never Guess** — Display strictly verified evidence; state *"Not Available"* for unverified fields.
-4. **Every Warning Must Include a Fix** — Pair every diagnostic alert with *"What You Can Try Next"*.
+3. **Never Guess** — Display strictly verified evidence; state _"Not Available"_ for unverified fields.
+4. **Every Warning Must Include a Fix** — Pair every diagnostic alert with _"What You Can Try Next"_.
 5. **Progressive Disclosure** — Keep technical raw JSON/OIDs nested in engineering tabs.
 6. **Fast Before Fancy** — Prioritize `<1.5s` load speeds over heavy complex graphic elements.
 7. **Consistency Over Creativity** — Use standardized MUI tokens, spacing, and card radii everywhere.
@@ -23,7 +23,7 @@
 
 ## 👑 The Founder Rule
 
-> *"If a feature does not help the user **Find the problem**, **Understand the reason**, or **Fix the issue**, it does **NOT** belong in InfraGuard."*
+> _"If a feature does not help the user **Find the problem**, **Understand the reason**, or **Fix the issue**, it does **NOT** belong in InfraGuard."_
 
 ---
 
@@ -41,6 +41,7 @@ Priority 4 (Technical Gray)  ➔ Raw MIB OIDs, SysDescr String, Interface Indexe
 ## 📏 Data Density & Component Limits
 
 To prevent dashboard clutter as InfraGuard grows:
+
 - **Dashboard Widgets:** Maximum 5 KPI Cards, 1 Topology Map, 1 Attention Panel, 1 Activity Stream.
 - **Discovery Table:** Maximum 8 Columns (`Status`, `Device Name`, `IP`, `Brand`, `MAC`, `Verification`, `Last Seen`, `Actions`).
 - **Device Drawer:** Maximum 6 Tabs (`Overview`, `Connection`, `Health`, `Troubleshooting`, `History`, `Technical Details`).
@@ -61,6 +62,7 @@ To prevent dashboard clutter as InfraGuard grows:
 ## 🤖 Future AI Assistant Guardrails
 
 When AI diagnostic features are introduced in future versions:
+
 1. **Reads API Only:** Must consume sanitized JSON REST APIs.
 2. **Never Touches DB Directly:** Zero direct SQL/ORM query permissions.
 3. **Never Executes Commands:** Cannot reboot, wipe, or modify network hardware.
@@ -68,4 +70,4 @@ When AI diagnostic features are introduced in future versions:
 
 ---
 
-*Document Created: 2026-08-04 | Enforced for All InfraGuard Development*
+_Document Created: 2026-08-04 | Enforced for All InfraGuard Development_

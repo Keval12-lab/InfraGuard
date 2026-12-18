@@ -13,6 +13,7 @@ import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
+import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
@@ -25,18 +26,17 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
-import Grid from "@mui/material/Grid";
 import { useForm, Controller } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
 // Shared Reusable Components & Hooks
 import InfrastructurePassportDialog from "../components/assets/InfrastructurePassportDialog";
 import SnmpInspectorDialog from "../components/assets/SnmpInspectorDialog";
-import IGRecommendationCard from "../components/ui/IGRecommendationCard";
 import EmptyState from "../components/common/EmptyState";
 import PageHeader from "../components/common/PageHeader";
 import SectionHeader from "../components/common/SectionHeader";
 import StatusChip from "../components/common/StatusChip";
+import IGRecommendationCard from "../components/ui/IGRecommendationCard";
 import useAssets from "../hooks/useAssets";
 import { searchFilterSchema } from "../schemas/discoverySchema";
 

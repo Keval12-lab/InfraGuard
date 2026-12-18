@@ -1,7 +1,8 @@
 import React from "react";
+
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 
 /**
  * Standardized Enterprise Section wrapper
@@ -24,7 +25,11 @@ export default function IGSection({ title, description, action, children }) {
         >
           {title && (
             <Box>
-              <Typography variant="h6" component="h2" sx={{ fontWeight: 700, color: "text.primary" }}>
+              <Typography
+                variant="h6"
+                component="h2"
+                sx={{ fontWeight: 700, color: "text.primary" }}
+              >
                 {title}
               </Typography>
               {description && (

@@ -1,5 +1,6 @@
 from .base_driver import BaseVendorDriver
 
+
 class UbiquitiDriver(BaseVendorDriver):
     @property
     def vendor_name(self) -> str:

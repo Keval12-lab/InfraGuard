@@ -1,12 +1,14 @@
 import React from "react";
+
+import BuildIcon from "@mui/icons-material/Build";
+import CancelIcon from "@mui/icons-material/Cancel";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import Box from "@mui/material/Box";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import BuildIcon from "@mui/icons-material/Build";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import IGCard from "./IGCard";
 
 export default function IGRecommendationCard({
@@ -40,8 +42,19 @@ export default function IGRecommendationCard({
     >
       <Stack spacing={2}>
         {/* Issue & Cause */}
-        <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: "rgba(245, 158, 11, 0.08)", borderLeft: "4px solid", borderColor: "warning.main" }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "warning.main", mb: 0.5 }}>
+        <Box
+          sx={{
+            p: 2,
+            borderRadius: 2.5,
+            bgcolor: "rgba(245, 158, 11, 0.08)",
+            borderLeft: "4px solid",
+            borderColor: "warning.main",
+          }}
+        >
+          <Typography
+            variant="subtitle2"
+            sx={{ fontWeight: 700, color: "warning.main", mb: 0.5 }}
+          >
             {issueTitle}
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -51,14 +64,30 @@ export default function IGRecommendationCard({
 
         {/* Verification Checkmarks */}
         <Box>
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", display: "block", mb: 1 }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{
+              fontWeight: 700,
+              letterSpacing: 0.5,
+              textTransform: "uppercase",
+              display: "block",
+              mb: 1,
+            }}
+          >
             Telemetry Verification Checklist
           </Typography>
           <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", gap: 1 }}>
             {verifications.map((item, idx) => (
               <Chip
                 key={idx}
-                icon={item.verified ? <CheckCircleIcon fontSize="small" /> : <CancelIcon fontSize="small" />}
+                icon={
+                  item.verified ? (
+                    <CheckCircleIcon fontSize="small" />
+                  ) : (
+                    <CancelIcon fontSize="small" />
+                  )
+                }
                 label={item.label}
                 color={item.verified ? "success" : "default"}
                 variant="outlined"
@@ -71,13 +100,37 @@ export default function IGRecommendationCard({
 
         {/* Action Steps */}
         <Box>
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", display: "block", mb: 1 }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{
+              fontWeight: 700,
+              letterSpacing: 0.5,
+              textTransform: "uppercase",
+              display: "block",
+              mb: 1,
+            }}
+          >
             What You Can Try Next
           </Typography>
           <Stack spacing={1}>
             {steps.map((step, idx) => (
-              <Box key={idx} sx={{ display: "flex", alignItems: "center", gap: 1.5, p: 1.2, borderRadius: 2, bgcolor: "action.hover" }}>
-                <Typography variant="body2" color="primary.main" sx={{ fontWeight: 700, minWidth: 20 }}>
+              <Box
+                key={idx}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                  p: 1.2,
+                  borderRadius: 2,
+                  bgcolor: "action.hover",
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  color="primary.main"
+                  sx={{ fontWeight: 700, minWidth: 20 }}
+                >
                   {idx + 1}.
                 </Typography>
                 <Typography variant="body2">{step}</Typography>

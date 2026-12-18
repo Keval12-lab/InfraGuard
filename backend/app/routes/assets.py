@@ -21,16 +21,10 @@ def list_assets():
     device_type = request.args.get("device_type")
 
     assets = get_all_assets(
-        search=search,
-        status=status,
-        vendor=vendor,
-        device_type=device_type
+        search=search, status=status, vendor=vendor, device_type=device_type
     )
 
-    return jsonify({
-        "status": "success",
-        "data": assets
-    }), 200
+    return jsonify({"status": "success", "data": assets}), 200
 
 
 @assets_bp.route("/<int:asset_id>", methods=["GET", "OPTIONS"])
@@ -43,12 +37,11 @@ def get_single_asset(asset_id: int):
 
     asset = get_asset_by_id(asset_id)
     if not asset:
-        return jsonify({
-            "status": "error",
-            "message": f"Asset with ID {asset_id} not found."
-        }), 404
+        return (
+            jsonify(
+                {"status": "error", "message": f"Asset with ID {asset_id} not found."}
+            ),
+            404,
+        )
 
-    return jsonify({
-        "status": "success",
-        "data": asset
-    }), 200
+    return jsonify({"status": "success", "data": asset}), 200

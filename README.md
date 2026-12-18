@@ -8,7 +8,7 @@
 
 > **"InfraGuard helps IT support engineers quickly find device and network problems, explains what was verified, and provides practical next steps in simple language—without overwhelming users with networking jargon."**
 
-InfraGuard is an evidence-based IT Infrastructure Visibility and Troubleshooting Platform designed for small and medium businesses. Its primary objective is to help IT support engineers and system administrators manage their networks without requiring deep networking expertise. The platform prioritizes accuracy, simplicity, security, and actionable insights over feature quantity. 
+InfraGuard is an evidence-based IT Infrastructure Visibility and Troubleshooting Platform designed for small and medium businesses. Its primary objective is to help IT support engineers and system administrators manage their networks without requiring deep networking expertise. The platform prioritizes accuracy, simplicity, security, and actionable insights over feature quantity.
 
 **Simple for users. Powerful behind the scenes.**
 
@@ -42,12 +42,12 @@ InfraGuard is designed as an enterprise-grade product ecosystem:
 
 ## 🎯 Target Audience & Use Cases
 
-| Who is InfraGuard FOR? | Who is InfraGuard NOT FOR? |
-| :--- | :--- |
-| ✅ **IT Support Engineers & SysAdmins** needing fast troubleshooting | ❌ **Penetration Testing or Hacking** |
-| ✅ **Managed Service Providers (MSPs)** monitoring multi-tenant client subnets | ❌ **Offensive Security Exploitation** |
-| ✅ **Small & Medium Businesses (SMBs)** without dedicated CCIE network teams | ❌ **Network Attacks or Vulnerability Scanning** |
-| ✅ **Schools, Hospitals, Manufacturing & Retail Offices** | ❌ **Unsanctioned Port / Network Intrusion** |
+| Who is InfraGuard FOR?                                                         | Who is InfraGuard NOT FOR?                       |
+| :----------------------------------------------------------------------------- | :----------------------------------------------- |
+| ✅ **IT Support Engineers & SysAdmins** needing fast troubleshooting           | ❌ **Penetration Testing or Hacking**            |
+| ✅ **Managed Service Providers (MSPs)** monitoring multi-tenant client subnets | ❌ **Offensive Security Exploitation**           |
+| ✅ **Small & Medium Businesses (SMBs)** without dedicated CCIE network teams   | ❌ **Network Attacks or Vulnerability Scanning** |
+| ✅ **Schools, Hospitals, Manufacturing & Retail Offices**                      | ❌ **Unsanctioned Port / Network Intrusion**     |
 
 ---
 
@@ -76,17 +76,17 @@ To build 100% trust with SMB owners and security researchers, **InfraGuard Beaco
 
 ## 📌 Project Status & Phase Roadmap
 
-| Phase | Description / Component | Status |
-| :--- | :--- | :---: |
-| **Product Vision** | SMB IT Troubleshooting Assistant Identity & Philosophy | ✅ Complete |
-| **Core Backend Architecture** | 4-Layer Backend Pipeline (Collectors → Confidence → Recommendation → API) | ✅ Complete |
-| **Discovery Engine** | Multi-threaded ICMP, ARP, SNMP, and LLDP Discovery | ✅ Complete |
-| **Evidence & Confidence** | Confidence Engine (0-100%) & Verification Reason Lists | ✅ Complete |
-| **UI Design System** | Material-UI Dashboard, Summary Cards & Tabbed Device Drawer | ✅ Complete |
-| **Practice Network** | Practice Network Interview Dataset (`/api/v1/discovery/demo`) | ✅ Complete |
-| **Real World Validation** | Multi-environment router & hardware field validation | 🚧 In Progress |
-| **InfraGuard Beacon (v2.0)** | Open-Source Lightweight Local Collector & Cloud Sync | 📋 Planned |
-| **Mobile Management App (v3.0)**| Cross-platform iOS/Android Notification & Action Center | 📋 Planned |
+| Phase                            | Description / Component                                                   |     Status     |
+| :------------------------------- | :------------------------------------------------------------------------ | :------------: |
+| **Product Vision**               | SMB IT Troubleshooting Assistant Identity & Philosophy                    |  ✅ Complete   |
+| **Core Backend Architecture**    | 4-Layer Backend Pipeline (Collectors → Confidence → Recommendation → API) |  ✅ Complete   |
+| **Discovery Engine**             | Multi-threaded ICMP, ARP, SNMP, and LLDP Discovery                        |  ✅ Complete   |
+| **Evidence & Confidence**        | Confidence Engine (0-100%) & Verification Reason Lists                    |  ✅ Complete   |
+| **UI Design System**             | Material-UI Dashboard, Summary Cards & Tabbed Device Drawer               |  ✅ Complete   |
+| **Practice Network**             | Practice Network Interview Dataset (`/api/v1/discovery/demo`)             |  ✅ Complete   |
+| **Real World Validation**        | Multi-environment router & hardware field validation                      | 🚧 In Progress |
+| **InfraGuard Beacon (v2.0)**     | Open-Source Lightweight Local Collector & Cloud Sync                      |   📋 Planned   |
+| **Mobile Management App (v3.0)** | Cross-platform iOS/Android Notification & Action Center                   |   📋 Planned   |
 
 ---
 
@@ -96,7 +96,7 @@ To build 100% trust with SMB owners and security researchers, **InfraGuard Beaco
 2. **Simplicity First:** End-users are IT support engineers, not software developers. The UI uses plain, human language (e.g., "Find Devices" instead of "ICMP Subnet Discovery").
 3. **Progressive Disclosure:** Display the minimal required information (Device Name, Status, IP, Brand) by default. Hide advanced evidence (OID, Interfaces, Topology) inside detail drawers.
 4. **Troubleshooting First & Fix Suggestions (USP):** The goal is not just inventory, it's finding root causes and offering next steps. (e.g., Laptop Offline -> "Possible Reason: Wi-Fi disconnected" -> "What You Can Try: Check Wi-Fi connection, Scan again").
-5. **Actionable UI:** Never show a warning without telling the user what to do next. Every screen must answer exactly three questions: *What is wrong? Why did it happen? What should I try next?*
+5. **Actionable UI:** Never show a warning without telling the user what to do next. Every screen must answer exactly three questions: _What is wrong? Why did it happen? What should I try next?_
 6. **Backend-Only Intelligence (4-Layer Pipeline):** All analysis is cleanly separated in the backend:
    ```
    [1. Collectors (Ping, MAC, SNMP, LLDP, CDP)]
@@ -113,11 +113,11 @@ To build 100% trust with SMB owners and security researchers, **InfraGuard Beaco
 
 ## 🌐 Deployment Modes & Cloud Architecture
 
-| Deployment Mode | Supported Status | Description & Capabilities |
-| :--- | :---: | :--- |
-| **Local Mode (Full Execution)** | ✅ Active | Runs directly on local Windows/Linux server. Full multi-threaded ICMP, ARP, SNMP, and LLDP subnet discovery on local LAN. |
-| **Cloud Demo Mode** | ✅ Active | Hosted on Vercel/Render. Demonstrates complete UI, reports, and simulated interview dataset. Live LAN discovery is disabled on cloud hosts due to private network isolation. |
-| **Cloud + InfraGuard Beacon (Planned v2.0)** | 🚧 Planned | Lightweight local collector (`InfraGuard Beacon`) runs inside customer's office LAN, collects local telemetry, and securely syncs encrypted metrics via HTTPS to Cloud Dashboard & Mobile App. |
+| Deployment Mode                              | Supported Status | Description & Capabilities                                                                                                                                                                     |
+| :------------------------------------------- | :--------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Local Mode (Full Execution)**              |    ✅ Active     | Runs directly on local Windows/Linux server. Full multi-threaded ICMP, ARP, SNMP, and LLDP subnet discovery on local LAN.                                                                      |
+| **Cloud Demo Mode**                          |    ✅ Active     | Hosted on Vercel/Render. Demonstrates complete UI, reports, and simulated interview dataset. Live LAN discovery is disabled on cloud hosts due to private network isolation.                   |
+| **Cloud + InfraGuard Beacon (Planned v2.0)** |    🚧 Planned    | Lightweight local collector (`InfraGuard Beacon`) runs inside customer's office LAN, collects local telemetry, and securely syncs encrypted metrics via HTTPS to Cloud Dashboard & Mobile App. |
 
 ---
 
@@ -132,42 +132,42 @@ To build 100% trust with SMB owners and security researchers, **InfraGuard Beaco
 - **Modular Database Facade:** Clean repository pattern separating domain modules (Assets, SNMP, Runbooks, Passports) behind `database/db.py`.
 - **Production Diagnostic Telemetry:** Standardized `/api/health`, `/api/version`, and `/api/system` telemetry endpoints with CORS protection.
 
-| Module                      | Status | Core Capability                                          |
-| :-------------------------- | :----: | :------------------------------------------------------- |
-| **Dashboard**               |   ✅   | System summary metrics & quick actions                   |
-| **Network Identity**        |   ✅   | Hostname, OS, user, boot time, public IP & ISP detection |
-| **Network Quality**         |   ✅   | Latency, jitter, DNS timing, packet loss & quality score |
-| **Network Discovery**       |   ✅   | Subnet entity discovery via ICMP/ARP probes              |
-| **Asset Inventory**         |   ✅   | Hardware configuration & passport location tags          |
-| **Topology Mapping**        |   ✅   | Interactive RAF-driven SVG graph rendering               |
-| **Engineer Workspace**      |   ✅   | ICMP ping, TCP port probe & WOL diagnostics              |
-| **SNMP Inspector**          |   ✅   | Interface, neighbor & VLAN telemetry                     |
-| **Runbooks**                |   ✅   | Guided diagnostic recovery sequences                     |
-| **SIEM Timeline Log**       |   ✅   | System audit event stream                                |
+| Module                 | Status | Core Capability                                          |
+| :--------------------- | :----: | :------------------------------------------------------- |
+| **Dashboard**          |   ✅   | System summary metrics & quick actions                   |
+| **Network Identity**   |   ✅   | Hostname, OS, user, boot time, public IP & ISP detection |
+| **Network Quality**    |   ✅   | Latency, jitter, DNS timing, packet loss & quality score |
+| **Network Discovery**  |   ✅   | Subnet entity discovery via ICMP/ARP probes              |
+| **Asset Inventory**    |   ✅   | Hardware configuration & passport location tags          |
+| **Topology Mapping**   |   ✅   | Interactive RAF-driven SVG graph rendering               |
+| **Engineer Workspace** |   ✅   | ICMP ping, TCP port probe & WOL diagnostics              |
+| **SNMP Inspector**     |   ✅   | Interface, neighbor & VLAN telemetry                     |
+| **Runbooks**           |   ✅   | Guided diagnostic recovery sequences                     |
+| **SIEM Timeline Log**  |   ✅   | System audit event stream                                |
 
 ---
 
 ## 🏢 Enterprise Features
 
-| Capability | Status |
-| :--- | :---: |
-| Automatic Network Identity Detection | ✅ |
-| Automatic LAN Subnet Detection | ✅ |
-| Public IP Detection | ✅ |
-| ISP Detection | ✅ |
-| OS & Boot Time Detection | ✅ |
-| Network Quality Analysis (Latency / Jitter / DNS) | ✅ |
-| Packet Loss Detection | ✅ |
-| Device Discovery via ICMP/ARP | ✅ |
-| Infrastructure Asset Inventory | ✅ |
-| Infrastructure Passports (Rack / Room / Contract) | ✅ |
-| Interactive Network Topology Map | ✅ |
-| SNMP Device Inspection | ✅ |
-| Troubleshooter Runbooks | ✅ |
-| PDF Report Generation | ✅ |
-| SIEM-Ready Audit Timeline | ✅ |
-| REST API Backend | ✅ |
-| Production Deployment (Render + Vercel) | ✅ |
+| Capability                                        | Status |
+| :------------------------------------------------ | :----: |
+| Automatic Network Identity Detection              |   ✅   |
+| Automatic LAN Subnet Detection                    |   ✅   |
+| Public IP Detection                               |   ✅   |
+| ISP Detection                                     |   ✅   |
+| OS & Boot Time Detection                          |   ✅   |
+| Network Quality Analysis (Latency / Jitter / DNS) |   ✅   |
+| Packet Loss Detection                             |   ✅   |
+| Device Discovery via ICMP/ARP                     |   ✅   |
+| Infrastructure Asset Inventory                    |   ✅   |
+| Infrastructure Passports (Rack / Room / Contract) |   ✅   |
+| Interactive Network Topology Map                  |   ✅   |
+| SNMP Device Inspection                            |   ✅   |
+| Troubleshooter Runbooks                           |   ✅   |
+| PDF Report Generation                             |   ✅   |
+| SIEM-Ready Audit Timeline                         |   ✅   |
+| REST API Backend                                  |   ✅   |
+| Production Deployment (Render + Vercel)           |   ✅   |
 
 ## 🏛️ System Architecture
 
@@ -203,25 +203,25 @@ graph TD
 
 ## 📊 Comprehensive Device & Hardware Discovery Matrix
 
-| Hardware Category | Detectable? | Telemetry & Information Extracted | Discovery Condition & Source |
-| :--- | :---: | :--- | :--- |
-| **Windows PC / Laptop** | ✅ | IP, MAC, Device Name, Latency | ICMP Ping + ARP Cache |
-| **Windows OS / User Details**| ✅ | Detailed OS Version, Logged-in User, CPU/RAM | SNMP Enabled / Agent / WMI |
-| **Linux Server** | ✅ | Hostname, OS Kernel, Active Interfaces | SNMP MIB-II Enabled |
-| **Android Mobile** | ✅ | IP, MAC, Brand Vendor (Samsung/Google) | ARP OUI (Depends on MAC Randomization) |
-| **Apple iPhone** | ✅ | IP, Brand Vendor (Apple Inc.), Latency | ARP OUI (Depends on MAC Randomization) |
-| **Jio / ISP Gateway Router** | ✅ | Gateway IP, MAC Address, Vendor (Jio Infocomm) | ICMP + ARP Gateway Detection |
-| **TP-Link / D-Link Router** | ✅ | Gateway IP, MAC, SNMP Model & Firmware | SNMP Service Enabled |
-| **Cisco Enterprise Router** | ✅ | Hostname, Model, IOS Version, Uptime, CPU/RAM | SNMP v2c / v3 Enabled |
-| **Cisco Managed Switch** | ✅ | Port Status, VLAN, LLDP/CDP Neighbors | SNMP + LLDP/CDP Protocol Enabled |
-| **HP / Aruba Switch** | ✅ | Switch Hostname, Active Ports, System Descr | SNMP MIB Enabled |
-| **Ruijie Enterprise Switch** | ✅ | Model, Active Interfaces, CPU & Memory | SNMP Service Enabled |
-| **Ubiquiti Access Point** | ✅ | AP Name, IP, MAC Address, Vendor | ICMP + MAC Vendor Lookup |
-| **IP Camera (Hikvision/Dahua)**| ✅ | IP, MAC, Brand Vendor, Port Reachability | ICMP + MAC / HTTP API |
-| **DVR / NVR Storage Unit** | ✅ | IP, MAC, Brand Vendor, System Uptime | ICMP + MAC + SNMP |
-| **Enterprise Network Printer** | ✅ | Ink/Toner Levels, Paper Status, Serial | Printer MIB (RFC 3805) Available |
-| **Storage NAS (Synology/QNAP)**| ✅ | NAS Name, Storage Volume Health, Disk Status | SNMP / Synology MIB Enabled |
-| **VMware ESXi Host** | ✅ | Hostname, IP, MAC, OS Version, System Uptime | SNMP MIB-II Enabled |
+| Hardware Category               | Detectable? | Telemetry & Information Extracted              | Discovery Condition & Source           |
+| :------------------------------ | :---------: | :--------------------------------------------- | :------------------------------------- |
+| **Windows PC / Laptop**         |     ✅      | IP, MAC, Device Name, Latency                  | ICMP Ping + ARP Cache                  |
+| **Windows OS / User Details**   |     ✅      | Detailed OS Version, Logged-in User, CPU/RAM   | SNMP Enabled / Agent / WMI             |
+| **Linux Server**                |     ✅      | Hostname, OS Kernel, Active Interfaces         | SNMP MIB-II Enabled                    |
+| **Android Mobile**              |     ✅      | IP, MAC, Brand Vendor (Samsung/Google)         | ARP OUI (Depends on MAC Randomization) |
+| **Apple iPhone**                |     ✅      | IP, Brand Vendor (Apple Inc.), Latency         | ARP OUI (Depends on MAC Randomization) |
+| **Jio / ISP Gateway Router**    |     ✅      | Gateway IP, MAC Address, Vendor (Jio Infocomm) | ICMP + ARP Gateway Detection           |
+| **TP-Link / D-Link Router**     |     ✅      | Gateway IP, MAC, SNMP Model & Firmware         | SNMP Service Enabled                   |
+| **Cisco Enterprise Router**     |     ✅      | Hostname, Model, IOS Version, Uptime, CPU/RAM  | SNMP v2c / v3 Enabled                  |
+| **Cisco Managed Switch**        |     ✅      | Port Status, VLAN, LLDP/CDP Neighbors          | SNMP + LLDP/CDP Protocol Enabled       |
+| **HP / Aruba Switch**           |     ✅      | Switch Hostname, Active Ports, System Descr    | SNMP MIB Enabled                       |
+| **Ruijie Enterprise Switch**    |     ✅      | Model, Active Interfaces, CPU & Memory         | SNMP Service Enabled                   |
+| **Ubiquiti Access Point**       |     ✅      | AP Name, IP, MAC Address, Vendor               | ICMP + MAC Vendor Lookup               |
+| **IP Camera (Hikvision/Dahua)** |     ✅      | IP, MAC, Brand Vendor, Port Reachability       | ICMP + MAC / HTTP API                  |
+| **DVR / NVR Storage Unit**      |     ✅      | IP, MAC, Brand Vendor, System Uptime           | ICMP + MAC + SNMP                      |
+| **Enterprise Network Printer**  |     ✅      | Ink/Toner Levels, Paper Status, Serial         | Printer MIB (RFC 3805) Available       |
+| **Storage NAS (Synology/QNAP)** |     ✅      | NAS Name, Storage Volume Health, Disk Status   | SNMP / Synology MIB Enabled            |
+| **VMware ESXi Host**            |     ✅      | Hostname, IP, MAC, OS Version, System Uptime   | SNMP MIB-II Enabled                    |
 
 ---
 
@@ -229,13 +229,14 @@ graph TD
 
 These project estimates are environment-dependent. Record the hardware, network conditions, configuration and repeated measurements before using them for capacity planning.
 
-| Target Hosts | Discovery Scan Duration | Memory Usage | System Overhead |
-| :---: | :---: | :---: | :---: |
-| **10 Devices** | ~1.85 sec | < 45 MB | < 2% CPU |
-| **25 Devices** | ~4.20 sec | < 52 MB | < 3% CPU |
-| **50 Devices** | ~9.80 sec | < 60 MB | < 4% CPU |
+|  Target Hosts  | Discovery Scan Duration | Memory Usage | System Overhead |
+| :------------: | :---------------------: | :----------: | :-------------: |
+| **10 Devices** |        ~1.85 sec        |   < 45 MB    |    < 2% CPU     |
+| **25 Devices** |        ~4.20 sec        |   < 52 MB    |    < 3% CPU     |
+| **50 Devices** |        ~9.80 sec        |   < 60 MB    |    < 4% CPU     |
 
 **Failure Resilience Verified:**
+
 - **100% Offline Capability:** Discovery operates 100% locally on local subnet without external cloud dependency.
 - **Firewall Probes Blocked:** Device falls back to MAC cache / ICMP timeout without crashing.
 - **SNMP Disabled:** Gracefully skips SNMP MIB retrieval and marks confidence as 80% (Ping + MAC).
@@ -259,7 +260,13 @@ npm install
 npm run init --workspace backend
 ```
 
-### 2. Running the Platform
+### 2. Configure local credentials
+
+For a new installation, set `JWT_SECRET` to a persistent random secret of at least 32 bytes in the backend environment. Use a secret manager or an untracked `backend/.env`. Set `INFRAGUARD_ADMIN_PASSWORD` and `INFRAGUARD_TECH_PASSWORD` separately for the accounts you need. An unset password disables the corresponding account. Restart the backend after changing credentials.
+
+Existing installations must replace any previously bundled passwords. The signing secret is also used by the existing vault. Back up the database and plan a vault migration before rotating that secret. Changing it in place can make stored data unreadable. Never commit secrets or database exports.
+
+### 3. Running the Platform
 
 Start the frontend (Vite) and backend (Flask) development servers concurrently:
 
@@ -271,7 +278,7 @@ npm run dev
 - **Backend Server:** `http://localhost:5000`
 - **API Health Monitor:** `http://localhost:5000/api/health`
 
-### 3. Alternative Launch Scripts (Windows)
+### 4. Alternative Launch Scripts (Windows)
 
 Double-click files located in the `tools` directory to execute background tasks:
 
@@ -327,8 +334,9 @@ backend\.venv\Scripts\python.exe tests/test_endpoints.py
    - **Start Command:** `gunicorn --chdir backend app:app` (or `gunicorn --chdir backend "app:create_app()"`)
 4. Configure Environment Variables:
    - `FLASK_ENV=production`
+   - Set `JWT_SECRET` and the account passwords described above in the host secret settings.
    - `DATABASE_PATH=/opt/infraguard/instance/infraguard.db`
-   - `CORS_WHITELIST=https://your-frontend.vercel.app`
+   - `CORS_ORIGINS=https://your-frontend.vercel.app`
 5. Attach a 1 GB Persistent Volume mounted at `/opt/infraguard/instance`.
 
 ### Frontend Deployment (Vercel)

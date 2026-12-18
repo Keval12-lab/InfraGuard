@@ -132,10 +132,9 @@ export function calculateHierarchicalLayout(topoData, nodePositions = {}) {
 
   // Switches or Routers -> Endpoints
   l3Endpoints.forEach((e) => {
-    const parentNode = l2Switches.length > 0 
-      ? l2Switches[0] 
-      : (l1Routers[0] || { id: "internet_wan" });
-      
+    const parentNode =
+      l2Switches.length > 0 ? l2Switches[0] : l1Routers[0] || { id: "internet_wan" };
+
     calculatedLinks.push({
       id: `${parentNode.id}-${e.id}`,
       source: parentNode.id,

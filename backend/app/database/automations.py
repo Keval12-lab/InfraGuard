@@ -34,27 +34,35 @@ def create_automation_run(automation_id: int, status: str = "RUNNING") -> int:
     conn = get_db_connection()
     cursor = conn.cursor()
     executed_at = datetime.now(timezone.utc).isoformat()
-    cursor.execute("""
+    cursor.execute(
+        """
         INSERT INTO automation_runs (automation_id, status, results_json, executed_at)
         VALUES (?, ?, '[]', ?)
-    """, (automation_id, status, executed_at))
+    """,
+        (automation_id, status, executed_at),
+    )
     conn.commit()
     run_id = cursor.lastrowid
     conn.close()
     return run_id
 
 
-def update_automation_run(run_id: int, status: str, results_json: str, duration_seconds: int) -> bool:
+def update_automation_run(
+    run_id: int, status: str, results_json: str, duration_seconds: int
+) -> bool:
     """
     Saves the final result output, duration, and status.
     """
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("""
+    cursor.execute(
+        """
         UPDATE automation_runs
         SET status = ?, results_json = ?, duration_seconds = ?
         WHERE id = ?
-    """, (status, results_json, duration_seconds, run_id))
+    """,
+        (status, results_json, duration_seconds, run_id),
+    )
     conn.commit()
     conn.close()
     return True

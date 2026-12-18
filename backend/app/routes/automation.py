@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request
 from ..services.automation_service import (
     fetch_all_automations,
     start_automation_run,
-    fetch_runs_history
+    fetch_runs_history,
 )
 
 logger = logging.getLogger("infraguard.routes.automation")

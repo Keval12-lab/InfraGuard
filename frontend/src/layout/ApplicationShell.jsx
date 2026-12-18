@@ -213,7 +213,11 @@ export default function ApplicationShell() {
         </Drawer>
       </Box>
 
-      <Box component="main" className="main-content" sx={{ flexGrow: 1, height: "100vh", overflow: "auto", bgcolor: "#f8fafc" }}>
+      <Box
+        component="main"
+        className="main-content"
+        sx={{ flexGrow: 1, height: "100vh", overflow: "auto", bgcolor: "#f8fafc" }}
+      >
         <Toolbar />
         <Box sx={{ maxWidth: 1600, mx: "auto", p: 4 }}>
           <Outlet />

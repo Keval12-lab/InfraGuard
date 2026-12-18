@@ -1,7 +1,9 @@
 import React from "react";
+
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import { TOKENS } from "../../theme/designTokens";
 
 /**
@@ -40,11 +42,19 @@ export default function IGPageHeader({ title, subtitle, icon, action }) {
           </Box>
         )}
         <Box>
-          <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: "text.primary" }}>
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{ fontWeight: 800, color: "text.primary" }}
+          >
             {title}
           </Typography>
           {subtitle && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 0.5, fontWeight: 500 }}
+            >
               {subtitle}
             </Typography>
           )}

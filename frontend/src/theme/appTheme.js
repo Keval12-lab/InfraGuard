@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+
 import { TOKENS } from "./designTokens";
 
 export const appTheme = createTheme({

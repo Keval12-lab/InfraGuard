@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
 
+
 class BaseVendorDriver(ABC):
     """
-    Abstract Base Class for Multi-Vendor Network Drivers (Cisco, MikroTik, TP-Link, Ruijie, Ubiquiti, Generic).
+    Abstract Base Class for Multi-Vendor Network Drivers (Cisco, MikroTik, TP-Link,
+    Ruijie, Ubiquiti, Generic).
     """
 
     @property

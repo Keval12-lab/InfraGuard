@@ -1,11 +1,12 @@
 from typing import Dict, Any, List, Tuple
 
+
 class ConfidenceEngine:
     """
-    Confidence Engine: Calculates evidence score (0-100%) and generates explicit 
+    Confidence Engine: Calculates evidence score (0-100%) and generates explicit
     verification reasons for every discovered device.
     """
-    
+
     @staticmethod
     def evaluate(dev: Dict[str, Any]) -> Tuple[int, str, List[str]]:
         has_icmp = dev.get("reachable", False)

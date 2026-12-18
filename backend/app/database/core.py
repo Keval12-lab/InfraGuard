@@ -4,9 +4,7 @@ import logging
 
 logger = logging.getLogger("infraguard.database")
 
-BASE_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..")
-)
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
 def resolve_database_path() -> tuple[str, str]:
@@ -22,8 +20,8 @@ def resolve_database_path() -> tuple[str, str]:
             fallback_path = os.path.join(fallback_dir, "infraguard.db")
             os.makedirs(fallback_dir, exist_ok=True)
             logger.warning(
-                f"Configured database path '{configured_path}' is not writable ({err}). "
-                f"Falling back to local database: {fallback_path}"
+                f"Configured database path '{configured_path}' is not writable ({err})."
+                f" Falling back to local database: {fallback_path}"
             )
             return fallback_path, fallback_dir
     else:
@@ -46,7 +44,8 @@ def get_db_connection():
 
 def init_db():
     """
-    Initializes SQLite database tables for devices repository, discovery history, and monitoring history.
+    Initializes SQLite database tables for devices repository, discovery history, and
+    monitoring history.
     """
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -78,15 +77,19 @@ def init_db():
     # Schema Migrations for devices table
     cursor.execute("PRAGMA table_info(devices)")
     columns = [row["name"] for row in cursor.fetchall()]
-    
+
     if "discovery_count" not in columns:
-        cursor.execute("ALTER TABLE devices ADD COLUMN discovery_count INTEGER DEFAULT 1;")
+        cursor.execute(
+            "ALTER TABLE devices ADD COLUMN discovery_count INTEGER DEFAULT 1;"
+        )
     if "latency_ms" not in columns:
         cursor.execute("ALTER TABLE devices ADD COLUMN latency_ms REAL DEFAULT 0.0;")
     if "packet_loss" not in columns:
         cursor.execute("ALTER TABLE devices ADD COLUMN packet_loss REAL DEFAULT 0.0;")
     if "availability_percent" not in columns:
-        cursor.execute("ALTER TABLE devices ADD COLUMN availability_percent REAL DEFAULT 100.0;")
+        cursor.execute(
+            "ALTER TABLE devices ADD COLUMN availability_percent REAL DEFAULT 100.0;"
+        )
     if "last_monitor_time" not in columns:
         cursor.execute("ALTER TABLE devices ADD COLUMN last_monitor_time TEXT;")
 
@@ -212,167 +215,231 @@ def init_db():
     cursor.execute("SELECT COUNT(*) as count FROM runbooks")
     if cursor.fetchone()["count"] == 0:
         import json
+
         seed_runbooks = [
             {
                 "name": "Printer Offline Troubleshooter",
-                "description": "Interactive workflow to resolve printer unreachable / offline status using automatic diagnostics.",
+                "description": (
+                    "Interactive workflow to resolve printer unreachable / offline"
+                    " status using automatic diagnostics."
+                ),
                 "steps": [
                     {
                         "step_index": 0,
                         "question": "Can we reach the printer over ICMP Ping?",
                         "tool_type": "ping",
-                        "instructions": "Execute a quick ICMP ping check to verify basic layer 3 network connectivity.",
+                        "instructions": (
+                            "Execute a quick ICMP ping check to verify basic layer 3"
+                            " network connectivity."
+                        ),
                         "choices": [
                             {"label": "Yes (Ping Success)", "next_step": 1},
-                            {"label": "No (Ping Fails)", "next_step": 2}
-                        ]
+                            {"label": "No (Ping Fails)", "next_step": 2},
+                        ],
                     },
                     {
                         "step_index": 1,
                         "question": "Is Port 9100 (RAW) or Port 631 (IPP) responding?",
                         "tool_type": "port-check",
                         "tool_port": 9100,
-                        "instructions": "Verify if the printing server daemon is listening on TCP Port 9100.",
+                        "instructions": (
+                            "Verify if the printing server daemon is listening on TCP"
+                            " Port 9100."
+                        ),
                         "choices": [
                             {"label": "Yes (Port Open)", "next_step": 3},
-                            {"label": "No (Port Closed)", "next_step": 4}
-                        ]
+                            {"label": "No (Port Closed)", "next_step": 4},
+                        ],
                     },
                     {
                         "step_index": 2,
                         "question": "Can you ping the local gateway (192.168.29.1)?",
                         "tool_type": "ping",
                         "tool_target": "192.168.29.1",
-                        "instructions": "Test subnet gateway connectivity to isolate if the issue is local to the printer or network-wide.",
+                        "instructions": (
+                            "Test subnet gateway connectivity to isolate if the issue"
+                            " is local to the printer or network-wide."
+                        ),
                         "choices": [
                             {"label": "Yes (Gateway OK)", "next_step": 5},
-                            {"label": "No (Gateway Fails)", "next_step": 6}
-                        ]
+                            {"label": "No (Gateway Fails)", "next_step": 6},
+                        ],
                     },
                     {
                         "step_index": 3,
-                        "question": "Protocol active! Check printer local screen for error codes (paper jam, out of ink). Resolved?",
-                        "instructions": "Verify physical indicators. If clean, proceed to mark troubleshooting complete.",
+                        "question": (
+                            "Protocol active! Check printer local screen for error"
+                            " codes (paper jam, out of ink). Resolved?"
+                        ),
+                        "instructions": (
+                            "Verify physical indicators. If clean, proceed to mark"
+                            " troubleshooting complete."
+                        ),
                         "choices": [
                             {"label": "Yes, Printer Online", "next_step": 7},
-                            {"label": "No, still offline", "next_step": 8}
-                        ]
+                            {"label": "No, still offline", "next_step": 8},
+                        ],
                     },
                     {
                         "step_index": 4,
-                        "question": "Print spooler service seems unresponsive. Recommend sending Wake-on-LAN to trigger NIC refresh. Trigger WOL?",
+                        "question": (
+                            "Print spooler service seems unresponsive. Recommend"
+                            " sending Wake-on-LAN to trigger NIC refresh. Trigger WOL?"
+                        ),
                         "tool_type": "wol",
-                        "instructions": "Transmit UDP magic packet broadcast to awaken the device adapter.",
+                        "instructions": (
+                            "Transmit UDP magic packet broadcast to awaken the device"
+                            " adapter."
+                        ),
                         "choices": [
                             {"label": "Trigger WOL", "next_step": 7},
-                            {"label": "Skip / Manual reboot", "next_step": 8}
-                        ]
+                            {"label": "Skip / Manual reboot", "next_step": 8},
+                        ],
                     },
                     {
                         "step_index": 5,
-                        "question": "Gateway responds. Issue is local to the printer. Check physical power cable and Ethernet port lights. Resolved?",
-                        "instructions": "Confirm power cable is seated securely in printer socket.",
+                        "question": (
+                            "Gateway responds. Issue is local to the printer. Check"
+                            " physical power cable and Ethernet port lights. Resolved?"
+                        ),
+                        "instructions": (
+                            "Confirm power cable is seated securely in printer socket."
+                        ),
                         "choices": [
                             {"label": "Yes, powered on", "next_step": 7},
-                            {"label": "No response", "next_step": 8}
-                        ]
+                            {"label": "No response", "next_step": 8},
+                        ],
                     },
                     {
                         "step_index": 6,
-                        "question": "Local gateway failed! Core switch port or routing issue. Escalate to senior network team.",
+                        "question": (
+                            "Local gateway failed! Core switch port or routing issue."
+                            " Escalate to senior network team."
+                        ),
                         "instructions": "Troubleshoot corporate access layer switch.",
-                        "choices": [
-                            {"label": "Ticket Escalated", "next_step": 8}
-                        ]
+                        "choices": [{"label": "Ticket Escalated", "next_step": 8}],
                     },
                     {
                         "step_index": 7,
-                        "question": "Troubleshooting completed. Issue has been resolved successfully!",
-                        "instructions": "Logs will be recorded to the timeline audit stream.",
-                        "choices": []
+                        "question": (
+                            "Troubleshooting completed. Issue has been resolved"
+                            " successfully!"
+                        ),
+                        "instructions": (
+                            "Logs will be recorded to the timeline audit stream."
+                        ),
+                        "choices": [],
                     },
                     {
                         "step_index": 8,
-                        "question": "Troubleshooting completed with escalation. Manual technician dispatch recommended.",
+                        "question": (
+                            "Troubleshooting completed with escalation. Manual"
+                            " technician dispatch recommended."
+                        ),
                         "instructions": "Dispatched field support ticket.",
-                        "choices": []
-                    }
-                ]
+                        "choices": [],
+                    },
+                ],
             },
             {
                 "name": "Server Offline Recovery",
-                "description": "Interactive flowchart to inspect server status, attempt Wake-on-LAN, and verify remote access protocols.",
+                "description": (
+                    "Interactive flowchart to inspect server status, attempt"
+                    " Wake-on-LAN, and verify remote access protocols."
+                ),
                 "steps": [
                     {
                         "step_index": 0,
                         "question": "Is the server responding to ICMP Ping?",
                         "tool_type": "ping",
-                        "instructions": "Confirm if host stack is processing network traffic.",
+                        "instructions": (
+                            "Confirm if host stack is processing network traffic."
+                        ),
                         "choices": [
                             {"label": "Yes (Ping OK)", "next_step": 1},
-                            {"label": "No (No response)", "next_step": 2}
-                        ]
+                            {"label": "No (No response)", "next_step": 2},
+                        ],
                     },
                     {
                         "step_index": 1,
                         "question": "Is SSH (Port 22) or RDP (Port 3389) responding?",
                         "tool_type": "port-check",
                         "tool_port": 22,
-                        "instructions": "Probe remote management ports to test system accessibility.",
+                        "instructions": (
+                            "Probe remote management ports to test system"
+                            " accessibility."
+                        ),
                         "choices": [
                             {"label": "Port Open", "next_step": 3},
-                            {"label": "Port Closed", "next_step": 4}
-                        ]
+                            {"label": "Port Closed", "next_step": 4},
+                        ],
                     },
                     {
                         "step_index": 2,
-                        "question": "Attempt remote wakeup. Transmit Wake-on-LAN command?",
+                        "question": (
+                            "Attempt remote wakeup. Transmit Wake-on-LAN command?"
+                        ),
                         "tool_type": "wol",
-                        "instructions": "Send network magic packet to restart adapter card.",
+                        "instructions": (
+                            "Send network magic packet to restart adapter card."
+                        ),
                         "choices": [
                             {"label": "Send WOL Packet", "next_step": 5},
-                            {"label": "Skip", "next_step": 6}
-                        ]
+                            {"label": "Skip", "next_step": 6},
+                        ],
                     },
                     {
                         "step_index": 3,
                         "question": "Host active and manageable. Recovery complete.",
                         "instructions": "No escalation required.",
-                        "choices": []
+                        "choices": [],
                     },
                     {
                         "step_index": 4,
-                        "question": "Firewall blocking or management service crashed. Dispatch engineer console review.",
+                        "question": (
+                            "Firewall blocking or management service crashed. Dispatch"
+                            " engineer console review."
+                        ),
                         "instructions": "Verify local hypervisor console state.",
-                        "choices": []
+                        "choices": [],
                     },
                     {
                         "step_index": 5,
-                        "question": "WOL packet transmitted successfully. Wait 60s and verify ping response.",
+                        "question": (
+                            "WOL packet transmitted successfully. Wait 60s and verify"
+                            " ping response."
+                        ),
                         "tool_type": "ping",
                         "instructions": "Re-run ping test.",
                         "choices": [
                             {"label": "Host Recovered", "next_step": 3},
-                            {"label": "Still Unreachable", "next_step": 6}
-                        ]
+                            {"label": "Still Unreachable", "next_step": 6},
+                        ],
                     },
                     {
                         "step_index": 6,
-                        "question": "Wake-on-LAN failed. Inspect server room power breaker / UPS backup. Escalate ticket.",
+                        "question": (
+                            "Wake-on-LAN failed. Inspect server room power breaker /"
+                            " UPS backup. Escalate ticket."
+                        ),
                         "instructions": "Create escalation log.",
-                        "choices": []
-                    }
-                ]
-            }
+                        "choices": [],
+                    },
+                ],
+            },
         ]
 
         from datetime import datetime, timezone
+
         created_at = datetime.now(timezone.utc).isoformat()
         for rb in seed_runbooks:
-            cursor.execute("""
+            cursor.execute(
+                """
                 INSERT INTO runbooks (name, description, steps_json, created_at)
                 VALUES (?, ?, ?, ?)
-            """, (rb["name"], rb["description"], json.dumps(rb["steps"]), created_at))
+            """,
+                (rb["name"], rb["description"], json.dumps(rb["steps"]), created_at),
+            )
 
     # Table 10: automations
     cursor.execute("""
@@ -404,35 +471,70 @@ def init_db():
     cursor.execute("SELECT COUNT(*) as count FROM automations")
     if cursor.fetchone()["count"] == 0:
         import json
+
         seed_automations = [
             {
                 "name": "Morning Health Check",
-                "description": "Ping the default gateway, verify external internet access, and audit status of all critical infrastructure devices.",
+                "description": (
+                    "Ping the default gateway, verify external internet access, and"
+                    " audit status of all critical infrastructure devices."
+                ),
                 "trigger_type": "SCHEDULED",
                 "cron_expression": "0 8 * * *",
                 "tasks": [
-                    {"type": "ping", "target": "192.168.29.1", "label": "Verify Subnet Gateway (192.168.29.1)"},
-                    {"type": "ping", "target": "8.8.8.8", "label": "Verify External WAN Link (8.8.8.8)"},
-                    {"type": "http", "target": "https://www.google.com", "label": "Verify HTTP/HTTPS Web Resolution"}
-                ]
-              },
-              {
+                    {
+                        "type": "ping",
+                        "target": "192.168.29.1",
+                        "label": "Verify Subnet Gateway (192.168.29.1)",
+                    },
+                    {
+                        "type": "ping",
+                        "target": "8.8.8.8",
+                        "label": "Verify External WAN Link (8.8.8.8)",
+                    },
+                    {
+                        "type": "http",
+                        "target": "https://www.google.com",
+                        "label": "Verify HTTP/HTTPS Web Resolution",
+                    },
+                ],
+            },
+            {
                 "name": "Audit New Devices & Inventory",
-                "description": "Trigger network discovery to find new devices, update availability metrics, and log details.",
+                "description": (
+                    "Trigger network discovery to find new devices, update availability"
+                    " metrics, and log details."
+                ),
                 "trigger_type": "MANUAL",
                 "cron_expression": None,
                 "tasks": [
-                    {"type": "discovery", "target": "192.168.29.0/24", "label": "Perform Active Subnet Scan"}
-                ]
-              }
+                    {
+                        "type": "discovery",
+                        "target": "192.168.29.0/24",
+                        "label": "Perform Active Subnet Scan",
+                    }
+                ],
+            },
         ]
         from datetime import datetime, timezone
+
         created_at = datetime.now(timezone.utc).isoformat()
         for aut in seed_automations:
-            cursor.execute("""
-                INSERT INTO automations (name, description, trigger_type, cron_expression, tasks_json, created_at)
+            cursor.execute(
+                """
+                INSERT INTO automations (name, description, trigger_type,
+                cron_expression, tasks_json, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
-            """, (aut["name"], aut["description"], aut["trigger_type"], aut["cron_expression"], json.dumps(aut["tasks"]), created_at))
+            """,
+                (
+                    aut["name"],
+                    aut["description"],
+                    aut["trigger_type"],
+                    aut["cron_expression"],
+                    json.dumps(aut["tasks"]),
+                    created_at,
+                ),
+            )
 
     # Table 12: snmp_devices
     cursor.execute("""

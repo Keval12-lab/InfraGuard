@@ -15,8 +15,9 @@ PORT_PROBES = {
     "has_https": 443,
     "has_winrm": 5985,
     "has_rdp": 3389,
-    "has_smb": 445
+    "has_smb": 445,
 }
+
 
 def probe_port(ip_address: str, port: int, timeout: float = 1.0) -> bool:
     try:
@@ -27,6 +28,7 @@ def probe_port(ip_address: str, port: int, timeout: float = 1.0) -> bool:
         return result == 0
     except Exception:
         return False
+
 
 def audit_device_capabilities(device_id: int, ip_address: str) -> dict:
     logger.info(f"[Capability Probe] Auditing device #{device_id} ({ip_address})...")
@@ -45,7 +47,15 @@ def audit_device_capabilities(device_id: int, ip_address: str) -> dict:
                 capabilities[key] = 0
 
     # Backup is supported if SSH or SNMP or Telnet is accessible
-    backup_supported = 1 if (capabilities.get("has_ssh") or capabilities.get("has_snmp") or capabilities.get("has_telnet")) else 0
+    backup_supported = (
+        1
+        if (
+            capabilities.get("has_ssh")
+            or capabilities.get("has_snmp")
+            or capabilities.get("has_telnet")
+        )
+        else 0
+    )
     capabilities["backup_supported"] = backup_supported
 
     now_str = datetime.now(timezone.utc).isoformat()
@@ -53,7 +63,8 @@ def audit_device_capabilities(device_id: int, ip_address: str) -> dict:
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO device_capabilities (
                 device_id, has_ssh, has_telnet, has_snmp, has_http, has_https,
                 has_winrm, has_rdp, has_smb, backup_supported, last_probed_at
@@ -69,40 +80,53 @@ def audit_device_capabilities(device_id: int, ip_address: str) -> dict:
                 has_smb=excluded.has_smb,
                 backup_supported=excluded.backup_supported,
                 last_probed_at=excluded.last_probed_at;
-        """, (
-            device_id,
-            capabilities["has_ssh"],
-            capabilities["has_telnet"],
-            capabilities["has_snmp"],
-            capabilities["has_http"],
-            capabilities["has_https"],
-            capabilities["has_winrm"],
-            capabilities["has_rdp"],
-            capabilities["has_smb"],
-            backup_supported,
-            now_str
-        ))
+        """,
+            (
+                device_id,
+                capabilities["has_ssh"],
+                capabilities["has_telnet"],
+                capabilities["has_snmp"],
+                capabilities["has_http"],
+                capabilities["has_https"],
+                capabilities["has_winrm"],
+                capabilities["has_rdp"],
+                capabilities["has_smb"],
+                backup_supported,
+                now_str,
+            ),
+        )
         conn.commit()
         conn.close()
-        logger.info(f"[Capability Probe] Device #{device_id} capabilities updated successfully.")
+        logger.info(
+            f"[Capability Probe] Device #{device_id} capabilities updated successfully."
+        )
     except Exception as e:
-        logger.error(f"[Capability Probe] Error persisting capabilities for device #{device_id}: {e}")
+        logger.error(
+            "[Capability Probe] Error persisting capabilities for device"
+            f" #{device_id}: {e}"
+        )
 
     capabilities["device_id"] = device_id
     capabilities["last_probed_at"] = now_str
     return capabilities
 
+
 def get_device_capabilities(device_id: int) -> dict:
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM device_capabilities WHERE device_id = ?", (device_id,))
+        cursor.execute(
+            "SELECT * FROM device_capabilities WHERE device_id = ?", (device_id,)
+        )
         row = cursor.fetchone()
         conn.close()
         if row:
             return dict(row)
     except Exception as e:
-        logger.error(f"[Capability Probe] Error reading capabilities for device #{device_id}: {e}")
+        logger.error(
+            "[Capability Probe] Error reading capabilities for device"
+            f" #{device_id}: {e}"
+        )
 
     return {
         "device_id": device_id,
@@ -115,5 +139,5 @@ def get_device_capabilities(device_id: int) -> dict:
         "has_rdp": 0,
         "has_smb": 0,
         "backup_supported": 0,
-        "last_probed_at": None
+        "last_probed_at": None,
     }

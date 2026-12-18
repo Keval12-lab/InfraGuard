@@ -24,10 +24,7 @@ def get_demo_scan():
 
     demo_data = get_demo_discovery_results()
     logger.info("Demo Mode discovery scan data served successfully.")
-    return jsonify({
-        "status": "success",
-        "data": demo_data
-    })
+    return jsonify({"status": "success", "data": demo_data})
 
 
 @discovery_bp.route("/detect-subnet", methods=["GET", "OPTIONS"])
@@ -39,10 +36,7 @@ def get_detected_subnet():
         return jsonify({}), 200
     data = detect_local_subnet()
     logger.info(f"Auto-detected subnet request returned: {data.get('detected_cidr')}")
-    return jsonify({
-        "status": "success",
-        "data": data
-    })
+    return jsonify({"status": "success", "data": data})
 
 
 @discovery_bp.route("/network-quality", methods=["GET", "OPTIONS"])
@@ -59,23 +53,25 @@ def get_network_quality():
         subnet_info = detect_local_subnet()
         gateway = subnet_info.get("default_gateway")
         quality = measure_network_quality(gateway)
-        logger.info(f"Network quality request completed: rating={quality.get('quality_rating')}")
-        return jsonify({
-            "status": "success",
-            "data": quality
-        })
+        logger.info(
+            f"Network quality request completed: rating={quality.get('quality_rating')}"
+        )
+        return jsonify({"status": "success", "data": quality})
     except Exception as e:
         logger.error(f"Network quality measurement failed: {e}", exc_info=True)
-        return jsonify({
-            "status": "error",
-            "message": "Network quality measurement failed."
-        }), 500
+        return (
+            jsonify(
+                {"status": "error", "message": "Network quality measurement failed."}
+            ),
+            500,
+        )
 
 
 @discovery_bp.route("/scan", methods=["POST", "OPTIONS"])
 def start_discovery_scan():
     """
-    Executes subnet discovery for specified CIDR and persists discovered devices to SQLite database.
+    Executes subnet discovery for specified CIDR and persists discovered devices to
+    SQLite database.
     """
     if request.method == "OPTIONS":
         return jsonify({}), 200
@@ -84,35 +80,45 @@ def start_discovery_scan():
 
     if not cidr or not str(cidr).strip():
         logger.warning("Discovery scan requested without 'subnet' payload parameter.")
-        return jsonify({
-            "status": "error",
-            "message": "Missing subnet format. Please enter a valid IPv4 CIDR range. Example: 192.168.29.0/24"
-        }), 400
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "message": (
+                        "Missing subnet format. Please enter a valid IPv4 CIDR range."
+                        " Example: 192.168.29.0/24"
+                    ),
+                }
+            ),
+            400,
+        )
 
     is_valid, err_msg, _ = validate_cidr(str(cidr))
     if not is_valid:
         logger.warning(f"Invalid CIDR scan attempt: '{cidr}' - {err_msg}")
-        return jsonify({
-            "status": "error",
-            "message": err_msg
-        }), 400
+        return jsonify({"status": "error", "message": err_msg}), 400
 
     try:
         results = execute_subnet_discovery(str(cidr))
         # Persist results to SQLite database
         save_discovery_results(results)
 
-        return jsonify({
-            "status": "success",
-            "message": f"Discovery completed for subnet {results['subnet']}. Found {results['active_found']} reachable devices.",
-            "data": results
-        })
+        return jsonify(
+            {
+                "status": "success",
+                "message": (
+                    f"Discovery completed for subnet {results['subnet']}. Found"
+                    f" {results['active_found']} reachable devices."
+                ),
+                "data": results,
+            }
+        )
     except Exception as e:
         logger.error(f"Discovery scan failed for subnet {cidr}: {e}", exc_info=True)
-        return jsonify({
-            "status": "error",
-            "message": f"Discovery failed: {str(e)}"
-        }), 500
+        return (
+            jsonify({"status": "error", "message": f"Discovery failed: {str(e)}"}),
+            500,
+        )
 
 
 @discovery_bp.route("/history", methods=["GET", "OPTIONS"])
@@ -125,7 +131,4 @@ def list_discovery_history():
 
     limit = request.args.get("limit", default=10, type=int)
     history = get_discovery_history(limit=limit)
-    return jsonify({
-        "status": "success",
-        "data": history
-    }), 200
+    return jsonify({"status": "success", "data": history}), 200

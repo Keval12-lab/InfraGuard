@@ -6,7 +6,7 @@ from ..database.db import (
     get_snmp_interfaces,
     get_snmp_neighbors,
     get_snmp_vlans,
-    get_asset_by_id
+    get_asset_by_id,
 )
 
 logger = logging.getLogger("infraguard.routes.snmp")
@@ -39,7 +39,7 @@ def api_discover_snmp():
             ip=ip,
             community=community,
             port=int(port),
-            timeout=float(timeout)
+            timeout=float(timeout),
         )
         return jsonify({"status": "success", "data": res}), 200
     except Exception as e:
@@ -54,7 +54,15 @@ def api_get_device(device_id: int):
 
     data = get_snmp_device(device_id)
     if not data:
-        return jsonify({"status": "error", "message": "No SNMP metadata scanned for this device"}), 404
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "message": "No SNMP metadata scanned for this device",
+                }
+            ),
+            404,
+        )
     return jsonify(data), 200
 
 
@@ -91,23 +99,24 @@ def api_get_topology():
         return jsonify({}), 200
 
     from ..database.db import get_db_connection
+
     conn = get_db_connection()
     cursor = conn.cursor()
-    
+
     # Fetch all devices
-    cursor.execute("SELECT id, ip_address, hostname, device_type, status, vendor FROM devices")
+    cursor.execute(
+        "SELECT id, ip_address, hostname, device_type, status, vendor FROM devices"
+    )
     devices = [dict(row) for row in cursor.fetchall()]
-    
+
     # Fetch all SNMP links
     cursor.execute("""
-        SELECT n.device_id, n.local_port, n.neighbor_name, n.neighbor_port, d.hostname as source_hostname
+        SELECT n.device_id, n.local_port, n.neighbor_name, n.neighbor_port,
+        d.hostname as source_hostname
         FROM snmp_neighbors n
         JOIN devices d ON n.device_id = d.id
     """)
     links = [dict(row) for row in cursor.fetchall()]
     conn.close()
 
-    return jsonify({
-        "devices": devices,
-        "links": links
-    }), 200
+    return jsonify({"devices": devices, "links": links}), 200

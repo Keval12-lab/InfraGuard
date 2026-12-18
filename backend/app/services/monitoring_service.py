@@ -1,6 +1,5 @@
 import time
 import re
-import socket
 import platform
 import threading
 import subprocess
@@ -23,7 +22,9 @@ _monitoring_started: bool = False
 _thread_lock = threading.Lock()
 
 
-def ping_and_measure_quality(ip_str: str, packets: int = MONITORING_PACKETS) -> Tuple[str, Optional[float], float]:
+def ping_and_measure_quality(
+    ip_str: str, packets: int = MONITORING_PACKETS
+) -> Tuple[str, Optional[float], float]:
     """
     Pings an IP address measuring round-trip latency (ms) and packet loss (%).
     Applies business rules:
@@ -32,7 +33,9 @@ def ping_and_measure_quality(ip_str: str, packets: int = MONITORING_PACKETS) -> 
     - Offline: Unreachable / 100% packet loss
     """
     if not validate_target_address(ip_str):
-        logger.warning(f"[Security Warning] Blocked invalid monitor target IP/hostname: '{ip_str}'")
+        logger.warning(
+            f"[Security Warning] Blocked invalid monitor target IP/hostname: '{ip_str}'"
+        )
         return "Offline", 0.0, 100.0
 
     system_os = platform.system().lower()
@@ -42,7 +45,9 @@ def ping_and_measure_quality(ip_str: str, packets: int = MONITORING_PACKETS) -> 
         cmd = ["ping", "-c", str(packets), "-W", "1", ip_str]
 
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=(packets * 1.5) + 1.0)
+        res = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=(packets * 1.5) + 1.0
+        )
         output = res.stdout or ""
 
         if res.returncode != 0 and "Received = 0" in output:
@@ -88,10 +93,14 @@ def run_monitoring_cycle():
     try:
         assets = get_all_assets()
         if not assets:
-            logger.info("[Monitoring Cycle] No stored assets found in repository to check.")
+            logger.info(
+                "[Monitoring Cycle] No stored assets found in repository to check."
+            )
             return
 
-        logger.info(f"[Monitoring Cycle] Starting health check for {len(assets)} stored assets.")
+        logger.info(
+            f"[Monitoring Cycle] Starting health check for {len(assets)} stored assets."
+        )
         now_iso = start_time.isoformat()
         updated_count = 0
 
@@ -104,10 +113,11 @@ def run_monitoring_cycle():
                 status=status,
                 latency_ms=latency,
                 packet_loss=loss,
-                last_monitor_time=now_iso
+                last_monitor_time=now_iso,
             )
             logger.info(
-                f"[Device Updated] Asset #{asset_id} ({ip}) -> Status: {status} | Latency: {latency or 0}ms | Loss: {loss}%"
+                f"[Device Updated] Asset #{asset_id} ({ip}) -> Status: {status} |"
+                f" Latency: {latency or 0}ms | Loss: {loss}%"
             )
             return asset_id
 
@@ -118,18 +128,27 @@ def run_monitoring_cycle():
                     future.result()
                     updated_count += 1
                 except Exception as e:
-                    logger.error(f"[Monitoring Error] Error monitoring individual asset: {e}")
+                    logger.error(
+                        f"[Monitoring Error] Error monitoring individual asset: {e}"
+                    )
 
-        logger.info(f"[SQLite Write] Recorded monitoring check for {updated_count} devices into monitoring_history.")
+        logger.info(
+            f"[SQLite Write] Recorded monitoring check for {updated_count} devices into"
+            " monitoring_history."
+        )
     except Exception as e:
         logger.error(f"[Monitoring Error] Failed executing monitoring cycle: {e}")
 
 
 def monitoring_background_loop():
     """
-    Continuous background loop running monitoring cycles every MONITORING_INTERVAL seconds.
+    Continuous background loop running monitoring cycles every MONITORING_INTERVAL
+    seconds.
     """
-    logger.info(f"[Monitoring Started] Background monitoring loop initiated (Interval: {MONITORING_INTERVAL}s).")
+    logger.info(
+        "[Monitoring Started] Background monitoring loop initiated (Interval:"
+        f" {MONITORING_INTERVAL}s)."
+    )
     while True:
         try:
             run_monitoring_cycle()
@@ -153,7 +172,9 @@ def start_monitoring_engine():
         _monitoring_thread = threading.Thread(
             target=monitoring_background_loop,
             name="InfraGuard-Monitoring-Engine",
-            daemon=True
+            daemon=True,
         )
         _monitoring_thread.start()
-        logger.info("[Monitoring Started] Monitoring daemon thread spawned successfully.")
+        logger.info(
+            "[Monitoring Started] Monitoring daemon thread spawned successfully."
+        )

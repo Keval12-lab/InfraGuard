@@ -37,6 +37,9 @@ export default function AutomationsPage() {
 
   const [activeTab, setActiveTab] = useState("ALL");
   const [expandedRunId, setExpandedRunId] = useState(null);
+  const toggleExpand = (id) => {
+    setExpandedRunId((current) => (current === id ? null : id));
+  };
 
   const handleTrigger = async (autoId) => {
     try {

@@ -16,7 +16,4 @@ def get_dashboard():
         return jsonify({}), 200
 
     summary = get_dashboard_summary()
-    return jsonify({
-        "status": "success",
-        "data": summary
-    }), 200
+    return jsonify({"status": "success", "data": summary}), 200

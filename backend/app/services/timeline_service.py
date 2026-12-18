@@ -1,6 +1,6 @@
 import logging
 import json
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 from ..database.db import log_timeline_event, get_timeline_events
 
 logger = logging.getLogger("infraguard.timeline")
@@ -12,7 +12,7 @@ def record_event(
     title: str,
     description: Optional[str] = None,
     device_id: Optional[int] = None,
-    metadata: Optional[Dict[str, Any]] = None
+    metadata: Optional[Dict[str, Any]] = None,
 ) -> int:
     """
     High-level entry point to record a timeline event.
@@ -24,7 +24,7 @@ def record_event(
         title=title,
         description=description,
         device_id=device_id,
-        metadata_json=meta_json
+        metadata_json=meta_json,
     )
     logger.debug(f"[Timeline] Recorded {event_type} event (#{event_id}): {title}")
     return event_id
@@ -35,7 +35,7 @@ def fetch_timeline_feed(
     event_type: Optional[str] = None,
     severity: Optional[str] = None,
     limit: int = 100,
-    offset: int = 0
+    offset: int = 0,
 ) -> Dict[str, Any]:
     """
     Fetches processed timeline events for API responses.
@@ -45,7 +45,7 @@ def fetch_timeline_feed(
         event_type=event_type,
         severity=severity,
         limit=limit,
-        offset=offset
+        offset=offset,
     )
 
     processed = []
@@ -57,18 +57,20 @@ def fetch_timeline_feed(
             except Exception:
                 meta = None
 
-        processed.append({
-            "id": ev["id"],
-            "event_type": ev["event_type"],
-            "severity": ev["severity"],
-            "device_id": ev["device_id"],
-            "ip_address": ev.get("ip_address"),
-            "hostname": ev.get("hostname"),
-            "title": ev["title"],
-            "description": ev.get("description"),
-            "metadata": meta,
-            "created_at": ev["created_at"]
-        })
+        processed.append(
+            {
+                "id": ev["id"],
+                "event_type": ev["event_type"],
+                "severity": ev["severity"],
+                "device_id": ev["device_id"],
+                "ip_address": ev.get("ip_address"),
+                "hostname": ev.get("hostname"),
+                "title": ev["title"],
+                "description": ev.get("description"),
+                "metadata": meta,
+                "created_at": ev["created_at"],
+            }
+        )
 
     return {
         "events": processed,
@@ -76,6 +78,6 @@ def fetch_timeline_feed(
         "filters": {
             "device_id": device_id,
             "event_type": event_type or "ALL",
-            "severity": severity or "ALL"
-        }
+            "severity": severity or "ALL",
+        },
     }
